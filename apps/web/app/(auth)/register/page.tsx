@@ -43,41 +43,33 @@ export default function RegisterPage() {
 
   return (
     <div className="login-page">
-      <div className="login-glow" aria-hidden="true" />
       <div className="login-card">
-        <a href="/" className="login-brand">
-          <svg viewBox="0 0 34 34" fill="none" aria-hidden="true" width="36" height="36">
-            <rect x="1.2" y="1.2" width="31.6" height="31.6" rx="9" stroke="currentColor" strokeOpacity=".22" strokeWidth="1.4"/>
-            <circle cx="17" cy="17" r="8.4" stroke="var(--accent)" strokeWidth="2.4"/>
-            <path d="M18.6 18.6 L25 25" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round"/>
-          </svg>
-          <span>Q<b>·</b>Kart</span>
-        </a>
+        <a href="/" className="login-brand">Q-Kart</a>
 
         <div className="login-head">
-          <h1>Hesap Oluştur</h1>
-          <p>Ücretsiz dijital kartvizitinizi oluşturun</p>
+          <h1>Hesap oluştur</h1>
+          <p>Dijital kartvizitini birkaç dakikada kur.</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
           <div className="login-field-wrap">
-            <label className="login-label">Ad Soyad</label>
-            <input {...register('name')} className={`login-field${errors.name ? ' invalid' : ''}`} placeholder="Ahmet Demir" autoFocus />
+            <label htmlFor="name" className="login-label">Ad soyad</label>
+            <input {...register('name')} id="name" className={`login-field${errors.name ? ' invalid' : ''}`} placeholder="Ahmet Demir" autoFocus />
             {errors.name && <span className="login-err">{errors.name.message}</span>}
           </div>
           <div className="login-field-wrap">
-            <label className="login-label">Kullanıcı Adı</label>
-            <input {...register('username')} className={`login-field${errors.username ? ' invalid' : ''}`} placeholder="ahmetdemir" autoComplete="username" />
+            <label htmlFor="username" className="login-label">Kullanıcı adı</label>
+            <input {...register('username')} id="username" className={`login-field${errors.username ? ' invalid' : ''}`} placeholder="ahmetdemir" autoComplete="username" />
             {errors.username && <span className="login-err">{errors.username.message}</span>}
           </div>
           <div className="login-field-wrap">
-            <label className="login-label">E-posta</label>
-            <input {...register('email')} type="email" className={`login-field${errors.email ? ' invalid' : ''}`} placeholder="ornek@mail.com" />
+            <label htmlFor="email" className="login-label">E-posta</label>
+            <input {...register('email')} id="email" type="email" className={`login-field${errors.email ? ' invalid' : ''}`} placeholder="ornek@mail.com" />
             {errors.email && <span className="login-err">{errors.email.message}</span>}
           </div>
           <div className="login-field-wrap">
-            <label className="login-label">Şifre</label>
-            <input {...register('password')} type="password" className={`login-field${errors.password ? ' invalid' : ''}`} placeholder="En az 8 karakter" autoComplete="new-password" />
+            <label htmlFor="password" className="login-label">Şifre</label>
+            <input {...register('password')} id="password" type="password" className={`login-field${errors.password ? ' invalid' : ''}`} placeholder="En az 8 karakter" autoComplete="new-password" />
             {errors.password && <span className="login-err">{errors.password.message}</span>}
           </div>
 
@@ -85,12 +77,12 @@ export default function RegisterPage() {
 
           <button type="submit" disabled={loading} className="login-btn">
             {loading ? <span className="login-spinner" aria-hidden="true" /> : null}
-            {loading ? 'Oluşturuluyor...' : 'Hesap Oluştur'}
+            {loading ? 'Oluşturuluyor…' : 'Hesap oluştur'}
           </button>
         </form>
 
         <p className="login-back">
-          Zaten hesabın var mı? <a href="/login">Giriş Yap</a>
+          Zaten hesabın var mı? <a href="/login">Giriş yap</a>
         </p>
       </div>
     </div>

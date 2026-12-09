@@ -60,26 +60,18 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-glow" aria-hidden="true" />
 
       <div className="login-card">
-        <a href="/" className="login-brand">
-          <svg viewBox="0 0 34 34" fill="none" aria-hidden="true" width="36" height="36">
-            <rect x="1.2" y="1.2" width="31.6" height="31.6" rx="9" stroke="currentColor" strokeOpacity=".22" strokeWidth="1.4"/>
-            <circle cx="17" cy="17" r="8.4" stroke="var(--accent)" strokeWidth="2.4"/>
-            <path d="M18.6 18.6 L25 25" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round"/>
-          </svg>
-          <span>Q<b>·</b>Kart</span>
-        </a>
+        <a href="/" className="login-brand">Q-Kart</a>
 
         <div className="login-head">
-          <h1>{welcome ? 'Hesabın hazır! 🎉' : 'Tekrar hoş geldin'}</h1>
-          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap.' : 'Hesabınıza giriş yapın'}</p>
+          <h1>{welcome ? 'Hesabın hazır.' : 'Tekrar hoş geldin'}</h1>
+          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap.' : 'Panelini yönetmek için giriş yap.'}</p>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
           <div className="login-field-wrap">
-            <label htmlFor="username" className="login-label">Kullanıcı Adı veya E-posta</label>
+            <label htmlFor="username" className="login-label">Kullanıcı adı veya e-posta</label>
             <input
               {...register('username')}
               id="username"
@@ -110,20 +102,18 @@ export default function LoginPage() {
 
           <button type="submit" disabled={loading} className="login-btn">
             {loading ? <span className="login-spinner" aria-hidden="true" /> : null}
-            {loading ? 'Giriş yapılıyor...' : 'Giriş Yap'}
-            {!loading && (
-              <svg viewBox="0 0 24 24" fill="none" width="17" height="17">
-                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-            )}
+            {loading ? 'Giriş yapılıyor…' : 'Giriş yap'}
           </button>
         </form>
 
-        <p className="login-back" style={{ marginTop: 12 }}>
-          Hesabın yok mu? <a href="/register">Kayıt Ol</a> · <a href="/forgot-password">Şifremi unuttum</a>
+        <p className="login-back">
+          <a href="/forgot-password">Şifremi unuttum</a>
         </p>
         <p className="login-back">
-          <a href="/">← Ana sayfaya dön</a>
+          Hesabın yok mu? <a href="/register">Kayıt ol</a>
+        </p>
+        <p className="login-back login-home">
+          <a href="/">Ana sayfaya dön</a>
         </p>
       </div>
     </div>

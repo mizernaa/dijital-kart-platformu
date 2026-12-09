@@ -21,15 +21,15 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="login-page">
-      <div className="login-glow" aria-hidden="true" />
       <div className="login-card">
+        <a href="/" className="login-brand">Q-Kart</a>
         <div className="login-head">
           <h1>Şifreni mi unuttun?</h1>
           <p>E-postanı gir, sıfırlama bağlantısı gönderelim.</p>
         </div>
 
         {sent ? (
-          <div className="login-alert" style={{ background: 'rgba(34,197,94,.1)', borderColor: 'rgba(34,197,94,.4)', color: '#16a34a' }}>
+          <div className="login-alert login-ok" role="status">
             E-posta adresin kayıtlıysa sıfırlama bağlantısı gönderildi. Gelen kutunu (ve spam klasörünü) kontrol et.
           </div>
         ) : (
@@ -41,13 +41,13 @@ export default function ForgotPasswordPage() {
             </div>
             {error && <div className="login-alert" role="alert">{error}</div>}
             <button type="submit" disabled={loading || !email} className="login-btn">
-              {loading ? 'Gönderiliyor…' : 'Sıfırlama Bağlantısı Gönder'}
+              {loading ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}
             </button>
           </form>
         )}
 
-        <p className="login-back" style={{ marginTop: 12 }}>
-          <a href="/login">← Girişe dön</a>
+        <p className="login-back">
+          <a href="/login">Girişe dön</a>
         </p>
       </div>
     </div>
