@@ -42,12 +42,17 @@ export async function sendEmail(opts: SendEmailOptions): Promise<boolean> {
   try {
     const resend = await getResend()
     if (!resend) return false
-    await resend.emails.send({
-      from: process.env.EMAIL_FROM || 'noreply@dijitalkart.com',
+    // Resend v6 hata fırlatmaz; { data, error } döner — error'u ayrıca kontrol et.
+    const { error } = await resend.emails.send({
+      from: process.env.EMAIL_FROM || 'Q-Kart <noreply@qansvizit.com>',
       to: opts.to,
       subject: opts.subject,
       html: opts.html,
     })
+    if (error) {
+      console.error('[email] Gönderim reddedildi:', error.message || error)
+      return false
+    }
     return true
   } catch (err: any) {
     console.error('[email] Gönderim hatası:', err?.message || err)

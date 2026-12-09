@@ -120,7 +120,7 @@ authRouter.post('/change-password', verifyToken, async (req, res, next) => {
 
     const body = schema.safeParse(req.body)
     if (!body.success) {
-      throw new AppError(400, body.error.errors[0].message)
+      throw new AppError(400, body.error.issues[0].message)
     }
 
     const user = await prisma.user.findUnique({ where: { id: req.user!.userId } })
@@ -151,7 +151,7 @@ authRouter.post('/register', rateLimit({ windowMs: 60 * 60 * 1000, max: 5 }), as
       name: z.string().min(1).max(100),
     })
     const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, body.error.errors[0].message)
+    if (!body.success) throw new AppError(400, body.error.issues[0].message)
 
     const exists = await prisma.user.findFirst({
       where: { OR: [{ username: body.data.username }, { email: body.data.email }] },
@@ -230,7 +230,7 @@ authRouter.post('/reset-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 10
       token: z.string().min(32).max(128),
       password: z.string().min(8, 'Şifre en az 8 karakter olmalı.'),
     }).safeParse(req.body)
-    if (!body.success) throw new AppError(400, body.error.errors[0].message)
+    if (!body.success) throw new AppError(400, body.error.issues[0].message)
 
     const reset = await prisma.passwordResetToken.findUnique({ where: { token: body.data.token } })
     if (!reset || reset.usedAt || reset.expiresAt < new Date()) {

@@ -16,7 +16,7 @@ nfcRouter.post('/', async (req, res, next) => {
     })
     const body = schema.safeParse(req.body)
     if (!body.success) {
-      throw new AppError(400, body.error.errors[0]?.message || 'Geçersiz sipariş bilgisi.')
+      throw new AppError(400, body.error.issues[0]?.message || 'Geçersiz sipariş bilgisi.')
     }
 
     const order = await prisma.nfcOrder.create({

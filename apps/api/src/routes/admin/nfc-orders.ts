@@ -47,7 +47,7 @@ nfcOrdersRouter.post('/', async (req, res, next) => {
     })
 
     const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.errors)
+    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.issues)
 
     const user = await prisma.user.findUnique({ where: { id: body.data.userId } })
     if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
@@ -77,7 +77,7 @@ nfcOrdersRouter.put('/:id', async (req, res, next) => {
     })
 
     const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.errors)
+    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.issues)
 
     const order = await prisma.nfcOrder.findUnique({ where: { id: req.params.id } })
     if (!order) throw new AppError(404, 'Sipariş bulunamadı.')

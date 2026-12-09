@@ -72,7 +72,7 @@ usersRouter.post('/', async (req, res, next) => {
     const body = createUserSchema.safeParse(req.body)
     if (!body.success) {
       const errors = Object.fromEntries(
-        body.error.errors.map(e => [e.path.join('.'), e.message])
+        body.error.issues.map(e => [e.path.join('.'), e.message])
       )
       throw new AppError(400, 'Geçersiz giriş.', errors)
     }

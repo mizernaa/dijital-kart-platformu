@@ -224,7 +224,7 @@ publicRouter.post('/:slug/lead', leadLimiter, async (req, res, next) => {
 
     const body = schema.safeParse(req.body)
     if (!body.success) {
-      throw new AppError(400, 'Geçersiz form verisi.', body.error.errors)
+      throw new AppError(400, 'Geçersiz form verisi.', body.error.issues)
     }
 
     const profile = await prisma.profile.findUnique({

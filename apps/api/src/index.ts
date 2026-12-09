@@ -5,6 +5,10 @@ import helmet from 'helmet'
 import compression from 'compression'
 import { rateLimit } from 'express-rate-limit'
 import path from 'path'
+import { z } from 'zod'
+
+// Doğrulama hata mesajları kullanıcıya gider — Türkçe olsun.
+z.config(z.locales.tr())
 
 import { authRouter } from './routes/auth'
 import { adminRouter } from './routes/admin'

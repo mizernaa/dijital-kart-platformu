@@ -35,7 +35,7 @@ pricingRouter.put('/:id', async (req, res, next) => {
     })
 
     const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.errors)
+    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.issues)
 
     const existing = await prisma.pricingPlan.findUnique({ where: { id: req.params.id } })
     if (!existing) throw new AppError(404, 'Plan bulunamadı.')
