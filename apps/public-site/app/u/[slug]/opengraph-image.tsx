@@ -8,7 +8,8 @@ export const contentType = 'image/png'
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/
 
-export default async function OgImage({ params }: { params: { slug: string } }) {
+export default async function OgImage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params
   const profile = await fetchProfile(params.slug).catch(() => null)
 
   const name = profile?.displayName || params.slug

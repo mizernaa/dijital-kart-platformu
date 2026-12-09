@@ -9,8 +9,10 @@ export function generateStaticParams() {
   return BLOG_POSTS.map(p => ({ slug: p.slug }))
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const post = getPost(params.slug)
+type Props = { params: Promise<{ slug: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = getPost((await params).slug)
   if (!post) return { title: 'Yazı Bulunamadı', robots: { index: false } }
   return {
     title: post.title,
@@ -27,8 +29,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   }
 }
 
-export default function BlogPostPage({ params }: { params: { slug: string } }) {
-  const post = getPost(params.slug)
+export default async function BlogPostPage({ params }: Props) {
+  const post = getPost((await params).slug)
   if (!post) notFound()
 
   const jsonLd = {

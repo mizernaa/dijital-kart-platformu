@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { fetchProfile } from '@/lib/api'
@@ -7,18 +8,23 @@ import { SignatureView } from '@/components/SignatureView'
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
+// Next 15+: params/searchParams Promise olarak gelir.
 interface Props {
-  params: { slug: string }
-  searchParams: { source?: string }
+  params: Promise<{ slug: string }>
+  searchParams: Promise<{ source?: string }>
 }
+
+// generateMetadata ve sayfa aynı istekte profili ister — tek API çağrısına indir.
+const getProfile = cache((slug: string) => fetchProfile(slug))
 
 function absImage(url: string | null): string | null {
   if (!url) return null
   return url.startsWith('http') ? url : `${API}${url}`
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const profile = await fetchProfile(params.slug)
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
+  const profile = await getProfile(params.slug)
   if (!profile) return { title: 'Profil Bulunamadı', robots: { index: false } }
 
   const title = `${profile.displayName}${profile.title ? ` — ${profile.title}` : ''}`
@@ -68,8 +74,9 @@ function personJsonLd(profile: any, slug: string) {
   return data
 }
 
-export default async function ProfilePage({ params, searchParams }: Props) {
-  const profile = await fetchProfile(params.slug)
+export default async function ProfilePage(props: Props) {
+  const [params, searchParams] = await Promise.all([props.params, props.searchParams])
+  const profile = await getProfile(params.slug)
   if (!profile) notFound()
 
   const jsonLd = (
