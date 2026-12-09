@@ -535,7 +535,7 @@
 .qx-order-done-mark { width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 50%; display: grid; place-items: center; background: var(--qx-brass); color: var(--qx-ink); font-size: 28px; font-weight: 800; }
 
 /* ---------- Alt bilgi ---------- */
-.qx-foot { background: #141518; color: #A9AEB6; padding: 64px 0 28px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.qx-foot { text-align: left; background: #141518; color: #A9AEB6; padding: 64px 0 28px; border-top: 1px solid rgba(255, 255, 255, .08); }
 .qx-foot-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, .6fr)); gap: 40px; }
 .qx-foot-brand a { font-weight: 800; font-size: 24px; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 122%; color: #F4F5F7; text-decoration: none; letter-spacing: -0.02em; }
 .qx-foot-brand p { margin: 14px 0 0; font-size: 15px; line-height: 1.6; max-width: 36ch; }
@@ -562,4 +562,42 @@
 @media (max-width: 560px) {
   #siparis .form-row.two { grid-template-columns: 1fr; }
   .qx-faq-q { font-size: 16.5px; }
+}
+
+/* =========================================================================
+   Blog: alüminyum zemin, okunaklı tek sütun
+   ========================================================================= */
+.qx-blog { background: var(--qx-alu); color: var(--qx-ink); min-height: 100vh; display: flex; flex-direction: column; }
+.qx-blog-main { flex: 1; padding-top: clamp(48px, 7vw, 88px); }
+.qx-blog-narrow { max-width: 820px; }
+.qx-blogbar { background: rgba(230, 232, 235, .92); border-bottom: 1px solid rgba(27, 29, 33, .1); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.qx-blogbar-in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.qx-blogbar-brand { font-weight: 800; font-size: 22px; font-stretch: 122%; letter-spacing: -0.02em; color: var(--qx-ink); text-decoration: none; }
+.qx-blogbar nav { display: flex; align-items: center; gap: 22px; }
+.qx-blogbar nav > a:not(.qx-btn) { color: var(--qx-steel); text-decoration: none; font-weight: 600; font-size: 15px; }
+.qx-blogbar nav > a:not(.qx-btn):hover { color: var(--qx-ink); }
+.qx-blogbar .qx-btn { height: 44px; padding: 0 18px; font-size: 15px; }
+.qx-blogbar a:focus-visible, .qx-blog-item:focus-visible, .qx-post-back:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 3px; }
+
+.qx-blog-list { list-style: none; margin: 48px 0 0; padding: 0; border-top: 2px solid var(--qx-ink); }
+.qx-blog-list li { border-bottom: 1px solid var(--qx-alu-line); }
+.qx-blog-item { display: block; padding: 28px 0; color: inherit; text-decoration: none; }
+.qx-blog-item h2 { margin: 6px 0 8px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.15; transition: color .2s; }
+.qx-blog-item:hover h2 { color: var(--qx-brass-ink); }
+.qx-blog-item p { margin: 0; color: var(--qx-steel); font-size: 16px; line-height: 1.65; max-width: 62ch; }
+.qx-blog-meta { display: block; font-size: 14px; color: var(--qx-steel); }
+
+.qx-post { max-width: 720px; }
+.qx-post-back { display: inline-block; color: var(--qx-brass-ink); font-weight: 700; font-size: 15px; text-decoration: none; margin-bottom: 26px; }
+.qx-post h1 { font-size: clamp(34px, 4.6vw, 54px); font-weight: 800; font-stretch: 118%; line-height: 1.04; letter-spacing: -0.03em; margin: 0 0 16px; }
+.qx-post .qx-blog-meta { margin: 0 0 44px; padding-bottom: 28px; border-bottom: 2px solid var(--qx-ink); }
+.qx-post section { margin-bottom: 36px; }
+.qx-post h2 { font-size: 25px; font-weight: 800; font-stretch: 110%; letter-spacing: -0.015em; margin: 0 0 14px; line-height: 1.2; }
+.qx-post section p { font-size: 17.5px; line-height: 1.8; color: #33373D; margin: 0 0 16px; max-width: 68ch; }
+.qx-post-cta { margin-top: 56px; padding: clamp(26px, 4vw, 40px); border-radius: 22px; background: #1B1D21 url("/assets/tex-grafit.webp") center / cover; color: #EEF0F3; }
+.qx-post-cta h3 { margin: 0 0 10px; font-size: clamp(24px, 3vw, 32px); font-weight: 800; font-stretch: 118%; letter-spacing: -0.02em; }
+.qx-post-cta p { margin: 0 0 24px; color: #A9AEB6; font-size: 16px; line-height: 1.65; max-width: 52ch; }
+@media (max-width: 560px) {
+  .qx-blogbar nav > a:not(.qx-btn) { display: none; }
+  .qx-post section p { font-size: 16.5px; }
 }
