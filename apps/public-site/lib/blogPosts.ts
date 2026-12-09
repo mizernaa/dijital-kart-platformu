@@ -117,15 +117,15 @@ export const BLOG_POSTS: BlogPost[] = [
     readMin: 5,
     sections: [
       {
-        h: 'İlk izlenim 7 saniyede kurulur',
+        h: 'İlk izlenim saniyeler içinde kurulur',
         p: [
-          'Araştırmalar ilk izlenimin saniyeler içinde oluştuğunu gösteriyor. Cüzdandan buruşuk bir kart çıkarmak yerine, kartınızı karşınızdakinin telefonuna dokundurup profilinizin anında ekranda belirmesi unutulmaz bir an yaratır — daha konuşma başlamadan teknolojiye hâkim, modern bir profesyonel izlenimi verirsiniz.',
+          'İlk izlenim, daha konuşma ilerlemeden şekillenir. Cüzdandan buruşuk bir kart çıkarmak yerine, kartınızı karşınızdakinin telefonuna dokundurup profilinizin anında ekranda belirmesi unutulmaz bir an yaratır — daha konuşma başlamadan teknolojiye hâkim, modern bir profesyonel izlenimi verirsiniz.',
         ],
       },
       {
-        h: 'Kartvizitlerin %88\'i çöpe gidiyor',
+        h: 'Kağıt kartvizit kaybolur, dijital kartvizit kalır',
         p: [
-          'Kağıt kartvizitlerin büyük çoğunluğu bir hafta içinde kayboluyor ya da çöpe gidiyor. Dijital kartvizitte ise bilgileriniz karşınızdakinin telefon rehberine kaydedilir — kaybolması imkânsızdır. Üstelik profilinize sonradan tekrar bakabilir, sosyal medyanızdan sizi takip etmeye başlayabilir.',
+          'Kağıt kartvizitler çoğu zaman bir cebe ya da çekmeceye girer ve bir daha bakılmaz. Dijital kartvizitte ise bilgileriniz karşınızdakinin telefon rehberine kaydedilir — kaybolması imkânsızdır. Üstelik profilinize sonradan tekrar bakabilir, sosyal medyanızdan sizi takip etmeye başlayabilir.',
         ],
       },
       {

@@ -103,9 +103,13 @@ export default function Features() {
         </div>
 
         <div className="stats">
-          <CountUp to={10000} suffix="+" format="short" label="Aktif kullanıcı" />
-          <CountUp to={48} format="full" label="Ülkede teslimat" />
-          <CountUp to={1200000} suffix="+" format="short" label="Paylaşılan bağlantı" />
+          {/* Yalnızca ürünün doğrulanabilir özellikleri — uydurma kullanıcı/teslimat sayısı yok */}
+          <CountUp to={11} format="full" label="Hazır tema" />
+          <CountUp to={2} format="full" label="Profil modu: İş + Sosyal" />
+          <div className="stat">
+            <div className="num"><span className="accent-text">0</span></div>
+            <div className="lbl">Uygulama gerekmez</div>
+          </div>
           <div className="stat">
             <div className="num"><span className="accent-text">∞</span></div>
             <div className="lbl">Sınırsız güncelleme</div>

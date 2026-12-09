@@ -32,7 +32,7 @@ export default function Testimonials() {
         <SectionHead
           center
           eyebrow="Yorumlar"
-          title="Binlerce profesyonelin tercihi"
+          title="Kullananlar ne diyor"
         />
         <figure className="testi-feature">
           <img src="/assets/testi-network.jpg" alt="Lüks bir ortamda Q-Kart'ı telefona dokundurarak bağlantı kuran iki profesyonel" loading="lazy" />

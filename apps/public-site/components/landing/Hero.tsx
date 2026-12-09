@@ -68,9 +68,9 @@ export default function Hero() {
             </a>
           </motion.div>
           <motion.div className="hero-trust" variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] } } }}>
-            <span><b>10.000+</b> profesyonel</span>
+            <span><b>NFC + QR</b> tek kartta</span>
             <i className="dot"/>
-            <span><span className="stars">★★★★★</span> 4.9 / 5</span>
+            <span>Uygulama gerektirmez</span>
             <i className="dot"/>
             <span>Türkiye&apos;de tasarlandı</span>
           </motion.div>
