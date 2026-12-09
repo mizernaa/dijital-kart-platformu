@@ -72,6 +72,10 @@ JWT_REFRESH_SECRET=$(openssl rand -hex 48)
 ADMIN_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)
 EOF
 fi
+# Örnek profillerin (elifyildiz, candeniz) şifresi: depodaki Demo1234! herkese açık
+if ! grep -q '^DEMO_PASSWORD=' "$SECRETS_FILE"; then
+  echo "DEMO_PASSWORD=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)" >> "$SECRETS_FILE"
+fi
 # shellcheck disable=SC1090
 source "$SECRETS_FILE"
 
@@ -79,6 +83,7 @@ source "$SECRETS_FILE"
 log "Veritabanı hazırlanıyor"
 sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='${DB_USER}'" | grep -q 1 \
   || sudo -u postgres psql -c "CREATE ROLE ${DB_USER} LOGIN PASSWORD '${DB_PASSWORD}';"
+FRESH_DB=0
 DB_EXISTS=$(sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'" || true)
 if [ "$DB_EXISTS" != "1" ]; then
   sudo -u postgres psql -c "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};"
@@ -94,6 +99,8 @@ if [ "$DB_EXISTS" != "1" ]; then
       exit 1
     fi
     echo "Yedek yüklendi: $USERS kullanıcı"
+  else
+    FRESH_DB=1   # boş veritabanı: migration'lardan sonra başlangıç verisi yüklenecek
   fi
 fi
 
@@ -146,18 +153,27 @@ log "Bağımlılıklar (npm ci)"
 npm ci
 log "Prisma"
 ( cd packages/database && npx prisma generate && npx prisma migrate deploy )
+if [ "$FRESH_DB" = "1" ]; then
+  log "Sıfır kurulum: başlangıç verisi (admin, paketler, fiyat planları, 2 örnek profil)"
+  # SEED_PRODUCTION=1: şifresi depoda yazan demo müşteri (ahmetdemir) oluşturulmaz
+  ( cd packages/database && export SEED_PRODUCTION=1 TS_NODE_COMPILER_OPTIONS='{"module":"CommonJS"}' \
+    && node -r ts-node/register/transpile-only prisma/seed.ts \
+    && node -r ts-node/register/transpile-only prisma/demo-seed.ts )
+fi
 log "Next.js derlemeleri (birkaç dakika sürebilir)"
 ( cd apps/web && NODE_OPTIONS=--max-old-space-size=1536 npm run build )
 ( cd apps/public-site && NODE_OPTIONS=--max-old-space-size=1536 npm run build )
 mkdir -p apps/api/uploads
 
 # --- 10) Admin şifresini değiştir (depodaki varsayılan Admin1234! herkese açık) ---
-log "superadmin şifresi rastgele bir şifreyle değiştiriliyor"
-( cd apps/api && ADMIN_PASSWORD="$ADMIN_PASSWORD" node -e "
+log "superadmin ve örnek profil şifreleri rastgele şifrelerle değiştiriliyor"
+( cd apps/api && ADMIN_PASSWORD="$ADMIN_PASSWORD" DEMO_PASSWORD="$DEMO_PASSWORD" node -e "
 const bcrypt=require('bcrypt'); const { PrismaClient }=require('@prisma/client');
 (async()=>{ const p=new PrismaClient();
   const n=await p.user.updateMany({ where:{ role:'SUPER_ADMIN' }, data:{ passwordHash: await bcrypt.hash(process.env.ADMIN_PASSWORD,10), passwordChanged:true } });
-  console.log('guncellenen admin hesabi:', n.count); await p.\$disconnect(); })();
+  console.log('guncellenen admin hesabi:', n.count);
+  const d=await p.user.updateMany({ where:{ username:{ in:['elifyildiz','candeniz'] } }, data:{ passwordHash: await bcrypt.hash(process.env.DEMO_PASSWORD,10) } });
+  console.log('guncellenen ornek profil:', d.count); await p.\$disconnect(); })();
 " )
 
 # --- 11) PM2 ---
@@ -183,5 +199,5 @@ chmod +x deploy/yedekle.sh
 echo "30 3 * * * root $APP_DIR/deploy/yedekle.sh >> /var/log/qansvizit-yedek.log 2>&1" > /etc/cron.d/qansvizit-yedek
 
 log "KURULUM TAMAM"
-echo "Şifreler: $SECRETS_FILE (superadmin şifresi: ADMIN_PASSWORD satırı)"
+echo "Şifreler: $SECRETS_FILE (superadmin: ADMIN_PASSWORD, örnek profiller: DEMO_PASSWORD)"
 echo "Sonraki adım: DNS A kayıtları bu sunucuya yönlendikten sonra: bash $APP_DIR/deploy/ssl.sh"

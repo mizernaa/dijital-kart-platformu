@@ -239,4 +239,4 @@ async function main() {
   console.log('Her iki profilde de iki mod da dolu — Tasarım > Profil Modu ile geçiş yapılabilir.')
 }
 
-main().catch(console.error).finally(() => prisma.$disconnect())
+main().catch(e => { console.error(e); process.exitCode = 1 }).finally(() => prisma.$disconnect())
