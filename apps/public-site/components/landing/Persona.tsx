@@ -1,4 +1,5 @@
 'use client'
+import { LazyVideo } from './LazyVideo'
 
 export default function Persona() {
   return (
@@ -6,9 +7,7 @@ export default function Persona() {
       <div className="wrap persona-grid">
         <div className="persona-stage">
           <div className="persona-frame">
-            <video autoPlay muted loop playsInline preload="metadata" poster="/assets/card-vertical-poster.jpg" aria-hidden="true">
-              <source src="/assets/card-vertical.mp4" type="video/mp4" />
-            </video>
+            <LazyVideo src="/assets/card-vertical.mp4" poster="/assets/card-vertical-poster.jpg" />
           </div>
           <div className="nfc-rings"><i/><i/><i/></div>
         </div>

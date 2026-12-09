@@ -27,11 +27,10 @@ export default function VideoShowcase() {
     <section className="showcase" id="showcase" ref={sectionRef}>
       <video
         ref={videoRef}
-        autoPlay={!reduce}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         poster="/assets/card-reveal-poster.jpg"
         aria-hidden="true"
       >
