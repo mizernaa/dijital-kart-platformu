@@ -54,7 +54,8 @@
 }
 
 /* 01 açılış */
-.sig-root .act-1{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:90px 0 60px}
+/* alt padding: mutlak konumlu "KAYDIR" işareti (~120px) içerik uzun olduğunda metnin üstüne binmesin */
+.sig-root .act-1{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:90px 0 150px}
 .sig-root .giant-name{font-weight:600;line-height:.98;letter-spacing:-.045em;font-size:clamp(50px,13vw,124px);text-transform:uppercase}
 /* padding+negatif margin: Ö/Ü noktaları ve Ç kuyruğu maske içinde kırpılmasın */
 .sig-root .giant-name .row{display:block;overflow:hidden;padding:.1em .06em .09em;margin:-.1em -.06em -.09em}

@@ -193,7 +193,7 @@ export function ProfileView({ profile, slug, source }: { profile: Profile; slug:
   const skills       = parseJ<string[]>(profile.cvSkills, [])
   const languages    = parseJ<string[]>(profile.cvLanguages, [])
 
-  const initials = profile.displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
+  const initials = profile.displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toLocaleUpperCase('tr-TR')
   const pal      = getPalette(profile.theme)
   const accent   = resolveAccent(pal, profile.accentColor)
   const accent2  = shade(accent, -0.22)

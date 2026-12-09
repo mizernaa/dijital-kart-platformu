@@ -156,7 +156,7 @@ export default function TeamPage() {
                     {m.member.profile?.avatarUrl ? (
                       <img src={m.member.profile.avatarUrl} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      m.member.profile?.displayName?.[0]?.toUpperCase() || m.member.username[0].toUpperCase()
+                      m.member.profile?.displayName?.[0]?.toLocaleUpperCase('tr-TR') || m.member.username[0].toLocaleUpperCase('tr-TR')
                     )}
                   </div>
                   <div>
@@ -224,7 +224,7 @@ export default function TeamPage() {
                     {m.owner.profile?.avatarUrl ? (
                       <img src={m.owner.profile.avatarUrl} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      (m.owner.profile?.displayName || m.owner.username)[0].toUpperCase()
+                      (m.owner.profile?.displayName || m.owner.username)[0].toLocaleUpperCase('tr-TR')
                     )}
                   </div>
                   <div>

@@ -766,7 +766,10 @@ select.field { appearance: none;
 
   /* hero: tighter, balanced, photo leads */
   .hero { padding-top: 124px; }
-  .hero-visual { max-width: 460px; margin-inline: auto; }
+  /* width:100% şart: margin-inline:auto grid öğesini içerik genişliğine büzer; içerik
+     tamamen absolute olduğu için genişlik 0 → aspect-ratio ile yükseklik de 0 oluyordu
+     (mobilde hero fotoğrafı hiç görünmüyor, float-card butonların üstüne düşüyordu). */
+  .hero-visual { width: 100%; max-width: 460px; margin-inline: auto; }
   .hero-cta { gap: 11px; }
   .hero-cta .btn { flex: 1 1 auto; }
   .hero-trust { gap: 14px 16px; font-size: 13px; }

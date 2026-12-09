@@ -337,7 +337,7 @@ export function SignatureView({ profile, slug, source }: { profile: SigProfile; 
       <div className="sig-veil">
         <div className="v-inner">
           <div className="v-name" aria-label={profile.displayName}>
-            {(profile.displayName || '').toUpperCase().split('').map((ch, i) => (
+            {(profile.displayName || '').toLocaleUpperCase('tr-TR').split('').map((ch, i) => (
               <span key={i} className="v-ch" style={{ animationDelay: `${0.12 + i * 0.055}s` }}>
                 {ch === ' ' ? ' ' : ch}
               </span>
@@ -373,7 +373,7 @@ export function SignatureView({ profile, slug, source }: { profile: SigProfile; 
               </p>
             )}
             <div className="coords">
-              {profile.location && <>{profile.location.toUpperCase()}<br /></>}
+              {profile.location && <>{profile.location.toLocaleUpperCase('tr-TR')}<br /></>}
               {profile.available && <span className="live">YENİ PROJELERE AÇIK</span>}
             </div>
           </div>

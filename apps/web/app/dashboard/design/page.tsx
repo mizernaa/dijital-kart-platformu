@@ -88,7 +88,7 @@ function DesignPreview({ design, displayName }: { design: DesignState; displayNa
           {/* Hero */}
           <div style={{ background: `linear-gradient(170deg, ${bg2}, ${bg})`, padding: '22px 16px 16px', textAlign: 'center', position: 'relative' }}>
             <div style={{ width: 60, height: 60, margin: '0 auto 10px', borderRadius: avatarRadius, clipPath: avatarClip, display: 'flex', alignItems: 'center', justifyContent: 'center', background: `linear-gradient(135deg, ${accent}, ${rgba(accent, 0.6)})`, fontSize: 22, fontWeight: 900, color: ink }}>
-              {displayName ? displayName.charAt(0).toUpperCase() : 'A'}
+              {displayName ? displayName.charAt(0).toLocaleUpperCase('tr-TR') : 'A'}
             </div>
             <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 3 }}>{displayName || 'İsim Soyisim'}</div>
             <div style={{ fontSize: 10.5, color: accent, fontWeight: 600, marginBottom: 12 }}>Ünvan · Şirket</div>
