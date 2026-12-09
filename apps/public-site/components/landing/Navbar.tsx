@@ -49,22 +49,21 @@ export default function Navbar() {
             <span className="brand-name">Q<b>·</b>Kart</span>
           </a>
           <nav className="nav-links" aria-label="Ana menü">
-            <a {...linkProps('#nasil')}>Nasıl Çalışır</a>
+            <a {...linkProps('#nasil')}>Nasıl çalışır</a>
             <a {...linkProps('#ozellikler')}>Özellikler</a>
             <a {...linkProps('#fiyat')}>Fiyatlar</a>
             <a {...linkProps('#yorumlar')}>Yorumlar</a>
           </nav>
           <div className="nav-cta">
-            <a href={`${DASHBOARD_URL}/register`} className="btn btn-login" style={{ color: 'var(--accent)', borderColor: 'rgba(212,168,67,.3)' }}>
-              Kayıt Ol
+            <a href={`${DASHBOARD_URL}/register`} className="btn btn-login">
+              Kayıt ol
             </a>
             <a href={`${DASHBOARD_URL}/login`} className="btn btn-login" aria-label="Müşteri girişi">
               <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.8"/><path d="M5 19c0-3.3 3.1-6 7-6s7 2.7 7 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg>
-              Giriş Yap
+              Giriş yap
             </a>
             <a className="btn btn-primary" {...linkProps('#siparis')}>
-              Hemen Al
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              Sipariş et
             </a>
             {/* Mobil: hamburger yanında giriş butonu */}
             <a
@@ -77,11 +76,11 @@ export default function Navbar() {
                 gap: 6,
                 fontSize: 13,
                 fontWeight: 600,
-                color: 'var(--accent)',
+                color: 'var(--qx-ink, #1B1D21)',
                 textDecoration: 'none',
                 padding: '6px 10px',
                 borderRadius: 8,
-                border: '1px solid rgba(212,168,67,.3)',
+                border: '1px solid rgba(27,29,33,.18)',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -108,12 +107,12 @@ export default function Navbar() {
       `}</style>
 
       <div className={`m-nav${menuOpen ? ' open' : ''}`} id="mNav">
-        <a {...linkProps('#nasil')}>Nasıl Çalışır</a>
+        <a {...linkProps('#nasil')}>Nasıl çalışır</a>
         <a {...linkProps('#ozellikler')}>Özellikler</a>
         <a {...linkProps('#fiyat')}>Fiyatlar</a>
         <a {...linkProps('#yorumlar')}>Yorumlar</a>
         <a href={`${DASHBOARD_URL}/login`} className="m-nav-login">Giriş Yap</a>
-        <a className="btn btn-primary" {...linkProps('#siparis')}>Hemen Sipariş Ver</a>
+        <a className="btn btn-primary" {...linkProps('#siparis')}>Kartını sipariş et</a>
       </div>
     </>
   )

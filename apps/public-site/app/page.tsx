@@ -12,6 +12,7 @@ import Pricing from '@/components/landing/Pricing'
 import Testimonials from '@/components/landing/Testimonials'
 import OrderForm from '@/components/landing/OrderForm'
 import Footer from '@/components/landing/Footer'
+import AppSoon from '@/components/landing/AppSoon'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 
@@ -56,7 +57,7 @@ const JSON_LD = {
 
 export default function LandingPage() {
   return (
-    <>
+    <div className="qx-landing">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <Navbar />
       <main id="top">
@@ -69,10 +70,11 @@ export default function LandingPage() {
         <Persona />
         <Pricing />
         <Testimonials />
+        <AppSoon />
         <Faq />
         <OrderForm />
       </main>
       <Footer />
-    </>
+    </div>
   )
 }
