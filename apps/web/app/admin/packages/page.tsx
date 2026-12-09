@@ -68,7 +68,7 @@ export default function PackagesPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Paket Yönetimi</h1>
         {saved && (
           <span className="flex items-center gap-1.5 text-green-600 text-sm font-medium">

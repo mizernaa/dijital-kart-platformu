@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import path from 'path'
 import fs from 'fs/promises'
+import { AppError } from '../middleware/errorHandler'
 
 const UPLOAD_DIR = path.join(process.cwd(), 'uploads')
 
@@ -39,7 +40,13 @@ export async function processAndSaveImage(
     })
     .webp({ quality })
 
-  const outputBuffer = await pipeline.toBuffer()
+  let outputBuffer: Buffer
+  try {
+    outputBuffer = await pipeline.toBuffer()
+  } catch {
+    // Uzantısı/MIME'ı görsel ama içeriği bozuk ya da desteklenmeyen dosya
+    throw new AppError(400, 'Görsel okunamadı. Dosya bozuk olabilir; başka bir görsel dene.')
+  }
 
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.webp`
   await fs.mkdir(UPLOAD_DIR, { recursive: true })

@@ -1,5 +1,5 @@
 // Ortak tema paleti — apps/web ve apps/public-site BİREBİR aynı tutulmalı.
-// Public profil (ProfileView) ve dashboard önizleme (DesignPreview) bunu kullanır.
+// Public profil (SignatureView) ve dashboard önizleme (DesignPreview) bunu kullanır.
 
 export interface ThemePalette {
   id: string

@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express'
+import { MulterError } from 'multer'
 
 export class AppError extends Error {
   constructor(
@@ -11,6 +12,18 @@ export class AppError extends Error {
   }
 }
 
+// body-parser hataları `type` alanı taşır (JSON bozuk, gövde çok büyük vb.)
+type BodyParserError = Error & { type?: string; status?: number }
+
+function send(res: Response, status: number, message: string, errors?: unknown) {
+  res.status(status).json({ success: false, message, ...(errors ? { errors } : {}) })
+}
+
+/** Tanımsız rotalar: HTML "Cannot GET" yerine JSON 404 */
+export function notFoundHandler(_req: Request, res: Response): void {
+  send(res, 404, 'İstenen adres bulunamadı.')
+}
+
 export function errorHandler(
   err: Error,
   _req: Request,
@@ -18,17 +31,31 @@ export function errorHandler(
   _next: NextFunction
 ): void {
   if (err instanceof AppError) {
-    res.status(err.statusCode).json({
-      success: false,
-      message: err.message,
-      errors: err.errors,
-    })
+    send(res, err.statusCode, err.message, err.errors)
+    return
+  }
+
+  // Dosya yükleme hataları — kullanıcı hatası, 500 değil
+  if (err instanceof MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      send(res, 413, 'Dosya çok büyük. En fazla 10 MB yükleyebilirsin.')
+    } else {
+      send(res, 400, 'Dosya yüklenemedi. Lütfen tek bir görsel seç.')
+    }
+    return
+  }
+
+  // İstek gövdesi hataları
+  const bp = err as BodyParserError
+  if (bp.type === 'entity.parse.failed') {
+    send(res, 400, 'Geçersiz istek verisi (JSON okunamadı).')
+    return
+  }
+  if (bp.type === 'entity.too.large') {
+    send(res, 413, 'Gönderilen veri çok büyük.')
     return
   }
 
   console.error(err)
-  res.status(500).json({
-    success: false,
-    message: 'Sunucu hatası oluştu.',
-  })
+  send(res, 500, 'Sunucu hatası oluştu.')
 }

@@ -102,7 +102,7 @@ export default function NfcPage() {
       {/* Aktif sipariş durumu */}
       {latest && (
         <div className="card p-6 mb-4">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <h2 className="font-semibold text-gray-900">Sipariş Durumu{latest.cardModel ? ` · ${latest.cardModel}` : ''}</h2>
             <span className="text-xs text-gray-400">{new Date(latest.createdAt).toLocaleDateString('tr-TR')}</span>
           </div>

@@ -17,7 +17,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter(_req, file, cb) {
     if (!ALLOWED_MIME.has(file.mimetype)) {
-      return cb(new Error('Sadece JPEG, PNG, WebP veya GIF yüklenebilir.'))
+      return cb(new AppError(400, 'Sadece JPEG, PNG, WebP veya GIF yüklenebilir.'))
     }
     cb(null, true)
   },

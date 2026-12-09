@@ -15,7 +15,7 @@ import { adminRouter } from './routes/admin'
 import { customerRouter } from './routes/customer'
 import { publicRouter } from './routes/public'
 import { healthRouter } from './routes/health'
-import { errorHandler } from './middleware/errorHandler'
+import { errorHandler, notFoundHandler } from './middleware/errorHandler'
 import { scheduleWeeklyReport } from './jobs/weeklyReport'
 
 const app = express()
@@ -67,6 +67,7 @@ app.use('/admin', adminRouter)
 app.use('/customer', customerRouter)
 app.use('/p', publicRouter)
 
+app.use(notFoundHandler)
 app.use(errorHandler)
 
 app.listen(PORT, () => {

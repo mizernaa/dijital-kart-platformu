@@ -32,11 +32,14 @@ npm run lint
 
 ```
 apps/api          → Express REST API (port 3001)
-apps/web          → Next.js 14 — Admin + Customer Dashboard (port 3000)
-apps/public-site  → Next.js 14 — Public profile pages (port 3002)
+apps/web          → Next.js 16 + React 19 — Admin + Customer Dashboard (port 3000)
+apps/public-site  → Next.js 16 + React 19 — Public profile pages (port 3002)
+apps/mobile       → Expo SDK 56 (React Native) — NOT an npm workspace; own node_modules
 packages/database → Prisma client + schema (shared by api only)
 packages/types    → TypeScript types shared across all apps
 ```
+
+Root `package.json` `overrides` pin a single React 19 + @types/react 19 across the monorepo — mixed React versions break hooks ("Invalid hook call") and recharts typings.
 
 ### API (`apps/api`)
 
@@ -45,7 +48,9 @@ packages/types    → TypeScript types shared across all apps
 - **Analytics tracking:** `POST /p/:slug/event` records `AnalyticsEvent` rows. IPs are SHA-256 hashed before storage (KVKK compliance).
 - **QR generation:** `src/utils/qrcode.ts` wraps the `qrcode` npm package; produces PNG buffers or SVG strings.
 - **vCard:** `src/utils/vcard.ts` generates `.vcf` content server-side; served as a file download at `GET /p/:slug/vcard`.
-- **Error handling:** All route handlers use `try/catch → next(err)`. `AppError` class carries `statusCode` and optional field-level `errors`. `src/middleware/errorHandler.ts` is the Express error handler.
+- **Error handling:** All route handlers use `try/catch → next(err)`. `AppError` class carries `statusCode` and optional field-level `errors`. `src/middleware/errorHandler.ts` is the Express error handler; it also maps Multer (file too big/wrong field), body-parser (bad JSON / too large) errors to 4xx, and `notFoundHandler` returns JSON 404. Throw `AppError` for anything the user caused — plain `Error` becomes a 500 "Sunucu hatası".
+- **Validation:** zod 4 with `z.config(z.locales.tr())` set in `src/index.ts` (messages are shown to users, so they're Turkish). Use `.issues`, not the removed `.errors`.
+- **Uploads:** `multer.memoryStorage()` (10 MB) → `utils/imageProcessor.ts` (sharp → WebP, resized). Decode failures become `AppError(400)`.
 
 ### Dashboard (`apps/web`)
 
@@ -53,11 +58,15 @@ packages/types    → TypeScript types shared across all apps
 - **Role routing:** `app/page.tsx` reads the stored user role and redirects — CUSTOMER → `/dashboard`, admin roles → `/admin/dashboard`.
 - **First-login flow:** If `user.passwordChanged === false` after login, redirect to `/change-password` before entering the app.
 - **Shared sidebar:** `components/Sidebar.tsx` renders different nav items based on role (admin nav vs customer nav).
+- **Error toast:** `components/ApiErrorToast.tsx` (mounted in dashboard + admin layouts) catches un-awaited axios rejections from button handlers and shows the server's message. Without it, failed saves were silent.
+- **Layout:** the `flex-1` content column needs `min-w-0`, otherwise wide children (the scrollable tab bar) stretch the whole page on mobile.
 
 ### Public Site (`apps/public-site`)
 
-- Profile pages at `/u/[slug]` are server-rendered via `generateMetadata` + async page component fetching from the API.
-- `ProfileView` is a client component that fires a `PAGE_VIEW` analytic event on mount via `useEffect` and tracks button clicks inline.
+- Profile pages at `/u/[slug]` are server-rendered via `generateMetadata` + async page component fetching from the API (deduped with React `cache()`). In Next 16, `params`/`searchParams` are Promises — always `await` them.
+- `profileMode` picks the view: `SignatureView` (BUSINESS) or `SocialView` (SOCIAL). Both are client components that fire a `PAGE_VIEW` analytic event on mount and track button clicks. (The old `ProfileView` was removed.)
+- `proxy.ts` (Next 16's name for middleware) rewrites custom domains to `/u/[slug]`. Platform hosts (qansvizit.com, .com.tr, + `PLATFORM_HOSTS` env) are skipped.
+- Turkish text: use `toLocaleUpperCase('tr-TR')` for human text (names, locations); keep `toUpperCase()` for ASCII enum keys (WHATSAPP, LINKEDIN) or lookups break.
 - The `source` query param (e.g. `?source=qr`) is passed through to the analytics event.
 
 ## Key Data Model Facts

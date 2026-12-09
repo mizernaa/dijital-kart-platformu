@@ -124,7 +124,7 @@ export default function TeamPage() {
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
           <Users size={24} className="text-gray-700" />
           <h1 className="text-2xl font-bold text-gray-900">Ekip</h1>
