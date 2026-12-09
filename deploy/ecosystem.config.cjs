@@ -1,5 +1,5 @@
 // PM2 — production süreçleri. Gizli değerler BURADA DEĞİL, apps/*/.env dosyalarında.
-// Başlatma: pm2 startOrReload deploy/ecosystem.prod.cjs && pm2 save
+// Başlatma: pm2 startOrReload deploy/ecosystem.config.cjs && pm2 save
 const path = require('path')
 const ROOT = path.resolve(__dirname, '..')
 const NEXT = path.join(ROOT, 'node_modules/next/dist/bin/next')

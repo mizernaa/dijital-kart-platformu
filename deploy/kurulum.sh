@@ -84,8 +84,16 @@ if [ "$DB_EXISTS" != "1" ]; then
   sudo -u postgres psql -c "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};"
   if [ -n "$DUMP_FILE" ] && [ -f "$DUMP_FILE" ]; then
     log "Yedek geri yükleniyor: $DUMP_FILE"
-    sudo -u postgres pg_restore --no-owner --role="${DB_USER}" -d "${DB_NAME}" "$DUMP_FILE" || true
-    sudo -u postgres psql -d "${DB_NAME}" -c "REASSIGN OWNED BY postgres TO ${DB_USER};" || true
+    # Dosyayı root açar, stdin'den verir: postgres kullanıcısı /root altını okuyamaz.
+    # --no-owner --role: tüm nesneler doğrudan uygulama kullanıcısına ait olur.
+    sudo -u postgres pg_restore --no-owner --role="${DB_USER}" -d "${DB_NAME}" < "$DUMP_FILE" \
+      || echo "pg_restore uyarı verdi (sahiplik/uzantı uyarıları normaldir), kontrol ediliyor"
+    USERS=$(sudo -u postgres psql -d "${DB_NAME}" -tAc 'SELECT count(*) FROM "User"' 2>/dev/null || echo 0)
+    if [ "${USERS:-0}" -lt 1 ]; then
+      echo "HATA: yedek geri yüklenemedi (User tablosu boş ya da yok). Kurulum durduruldu." >&2
+      exit 1
+    fi
+    echo "Yedek yüklendi: $USERS kullanıcı"
   fi
 fi
 
@@ -154,7 +162,7 @@ const bcrypt=require('bcrypt'); const { PrismaClient }=require('@prisma/client')
 
 # --- 11) PM2 ---
 log "Uygulamalar başlatılıyor (PM2)"
-pm2 startOrReload deploy/ecosystem.prod.cjs
+pm2 startOrReload deploy/ecosystem.config.cjs
 pm2 save
 pm2 startup systemd -u root --hp /root >/dev/null 2>&1 || true
 
