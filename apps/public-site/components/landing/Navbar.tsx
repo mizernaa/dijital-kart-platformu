@@ -52,7 +52,7 @@ export default function Navbar() {
             <a {...linkProps('#nasil')}>Nasıl çalışır</a>
             <a {...linkProps('#ozellikler')}>Özellikler</a>
             <a {...linkProps('#fiyat')}>Fiyatlar</a>
-            <a {...linkProps('#yorumlar')}>Yorumlar</a>
+            <a {...linkProps('#sss')}>SSS</a>
           </nav>
           <div className="nav-cta">
             <a href={`${DASHBOARD_URL}/register`} className="btn btn-login">
@@ -110,7 +110,7 @@ export default function Navbar() {
         <a {...linkProps('#nasil')}>Nasıl çalışır</a>
         <a {...linkProps('#ozellikler')}>Özellikler</a>
         <a {...linkProps('#fiyat')}>Fiyatlar</a>
-        <a {...linkProps('#yorumlar')}>Yorumlar</a>
+        <a {...linkProps('#sss')}>SSS</a>
         <a href={`${DASHBOARD_URL}/login`} className="m-nav-login">Giriş Yap</a>
         <a className="btn btn-primary" {...linkProps('#siparis')}>Kartını sipariş et</a>
       </div>

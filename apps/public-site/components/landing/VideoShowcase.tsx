@@ -1,56 +1,22 @@
 'use client'
-import { useRef, useEffect } from 'react'
-import { useReducedMotion } from '@/hooks/use-reduced-motion'
+import { LazyVideo } from './LazyVideo'
 
+const goTo = (id: string) => (e: React.MouseEvent) => {
+  e.preventDefault()
+  document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' })
+}
+
+// Tam genişlik video arası: kartın fiziksel hâli. Video yalnızca ekrana gelince yüklenir.
 export default function VideoShowcase() {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const sectionRef = useRef<HTMLElement>(null)
-  const reduce = useReducedMotion()
-
-  useEffect(() => {
-    const video = videoRef.current
-    const section = sectionRef.current
-    if (!video || !section || reduce) return
-
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) { video.play().catch(() => {}) }
-        else video.pause()
-      },
-      { threshold: 0.15 }
-    )
-    io.observe(section)
-    return () => io.disconnect()
-  }, [reduce])
-
   return (
-    <section className="showcase" id="showcase" ref={sectionRef}>
-      <video
-        ref={videoRef}
-        muted
-        loop
-        playsInline
-        preload="none"
-        poster="/assets/card-reveal-poster.jpg"
-        aria-hidden="true"
-      >
-        <source src="/assets/card-reveal.mp4" type="video/mp4" />
-      </video>
-      <div className="wrap">
-        <div className="showcase-inner">
-          <span className="eyebrow">Sana özel</span>
-          <h2>Bir kart kadar<br/><span className="accent-text">kişisel.</span></h2>
-          <p>Mat siyah gövde, altın kabartma isim. Q-Kart&apos;ı kendi kimliğinle tasarla — masaya koyduğun an fark edilsin.</p>
-          <div className="hero-cta">
-            <a href="#fiyat" className="btn btn-primary btn-lg" onClick={(e) => {
-              e.preventDefault()
-              document.querySelector('#fiyat')?.scrollIntoView({ behavior: 'smooth' })
-            }}>
-              Kartını seç
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </a>
-          </div>
-        </div>
+    <section className="qx-show" id="kart">
+      <LazyVideo className="qx-show-video" src="/assets/card-reveal.mp4" poster="/assets/card-reveal-poster.jpg" />
+      <div className="qx-wrap qx-show-inner">
+        <h2 className="qx-h2">Bir kart kadar<br />kişisel.</h2>
+        <p className="qx-intro">
+          Mat siyah gövde, lazerle kazınmış isim. Masaya koyduğun anda fark edilen bir ilk izlenim.
+        </p>
+        <a href="#fiyat" className="qx-btn qx-btn-light" onClick={goTo('#fiyat')}>Kart modellerini gör</a>
       </div>
     </section>
   )

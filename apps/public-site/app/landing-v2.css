@@ -109,7 +109,7 @@
   display: inline-flex; align-items: center; justify-content: center;
   height: 54px; padding: 0 26px;
   border-radius: 12px;
-  font: 600 16px/1 "Archivo", system-ui, sans-serif;
+  font-weight: 600; font-size: 16px; line-height: 1; font-family: "Archivo", system-ui, sans-serif;
   font-stretch: 108%;
   text-decoration: none;
   transition: transform .25s var(--qx-ease), background .2s, border-color .2s, color .2s;
@@ -167,7 +167,7 @@
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   padding: 44px 18px 26px; text-align: center;
 }
-.qx-lock-time { font: 700 46px/1 "Archivo", sans-serif; font-stretch: 112%; color: var(--qx-ink); letter-spacing: -0.02em; }
+.qx-lock-time { font-weight: 700; font-size: 46px; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 112%; color: var(--qx-ink); letter-spacing: -0.02em; }
 .qx-lock-hint { font-size: 12px; line-height: 1.4; color: var(--qx-steel); max-width: 18ch; }
 
 .qx-sheet {
@@ -185,10 +185,10 @@
   width: 64px; height: 64px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--qx-ink); color: var(--qx-brass);
-  font: 700 22px/1 "Archivo", sans-serif; font-stretch: 120%;
+  font-weight: 700; font-size: 22px; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 120%;
   margin-bottom: 12px;
 }
-.qx-sheet-name { font: 700 19px/1.2 "Archivo", sans-serif; font-stretch: 110%; color: var(--qx-ink); }
+.qx-sheet-name { font-weight: 700; font-size: 19px; line-height: 1.2; font-family: "Archivo", sans-serif; font-stretch: 110%; color: var(--qx-ink); }
 .qx-sheet-role { font-size: 12.5px; color: var(--qx-steel); margin-top: 3px; }
 .qx-sheet-ok {
   display: inline-flex; align-items: center; gap: 6px;
@@ -247,10 +247,10 @@
   color: var(--qx-brass);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 226, 160, .16);
 }
-.qx-card-brand { font: 700 4.4cqw/1 "Archivo", sans-serif; font-stretch: 125%; letter-spacing: .01em; }
+.qx-card-brand { font-weight: 700; font-size: 4.4cqw; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 125%; letter-spacing: .01em; }
 .qx-nfc { width: 7.5cqw; height: 7.5cqw; filter: drop-shadow(0 -1px 0 rgba(0, 0, 0, .55)); }
-.qx-card-name { font: 700 7.2cqw/1 "Archivo", sans-serif; font-stretch: 118%; letter-spacing: -0.01em; }
-.qx-card-role { font: 500 3.5cqw/1.2 "Archivo", sans-serif; opacity: .85; }
+.qx-card-name { font-weight: 700; font-size: 7.2cqw; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 118%; letter-spacing: -0.01em; }
+.qx-card-role { font-weight: 500; font-size: 3.5cqw; line-height: 1.2; font-family: "Archivo", sans-serif; opacity: .85; }
 .qx-card-shine {
   position: absolute; inset: 0; border-radius: inherit;
   background: radial-gradient(120% 90% at var(--lx) var(--ly), rgba(255, 255, 255, .13), transparent 55%);
@@ -260,7 +260,7 @@
 
 .qx-replay {
   position: absolute; left: 0; bottom: 0;
-  font: 500 14px/1 "Archivo", sans-serif; color: var(--qx-steel);
+  font-weight: 500; font-size: 14px; line-height: 1; font-family: "Archivo", sans-serif; color: var(--qx-steel);
   background: none; border: 0; padding: 8px 0; cursor: pointer;
   text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--qx-alu-line);
 }
@@ -318,7 +318,7 @@
 .qx-h2 {
   font-family: "Archivo", sans-serif; font-stretch: 122%; font-weight: 800;
   font-size: clamp(36px, 4.6vw, 64px); line-height: .98; letter-spacing: -0.03em;
-  margin: 0 0 22px; color: #F4F5F7;
+  margin: 0 0 22px; color: inherit;
 }
 .qx-app-text { font-size: 17px; line-height: 1.65; color: #A9AEB6; max-width: 50ch; margin: 0 0 26px; }
 .qx-app-list { list-style: none; padding: 0; margin: 0 0 34px; display: grid; gap: 10px; }
@@ -332,7 +332,7 @@
   background: rgba(255, 255, 255, .03); cursor: default;
 }
 .qx-store svg { width: 24px; height: 24px; }
-.qx-store-txt { display: flex; flex-direction: column; font: 600 15px/1.1 "Archivo", sans-serif; font-stretch: 108%; }
+.qx-store-txt { display: flex; flex-direction: column; font-weight: 600; font-size: 15px; line-height: 1.1; font-family: "Archivo", sans-serif; font-stretch: 108%; }
 .qx-store-txt small { font-size: 11px; font-weight: 500; color: var(--qx-brass); margin-bottom: 2px; font-stretch: 100%; }
 .qx-app-note { margin: 18px 0 0; font-size: 13.5px; color: #7F858E; }
 
@@ -372,4 +372,194 @@
 
 @media (max-width: 900px) {
   .qx-app-grid { grid-template-columns: 1fr; gap: 48px; }
+}
+
+/* =========================================================================
+   Bölüm sistemi: alüminyum (qx-light) ve grafit (qx-dark) dönüşümlü
+   ========================================================================= */
+.qx-sec { padding: clamp(84px, 11vw, 144px) 0; position: relative; }
+.qx-light {
+  background: var(--qx-alu) url("/assets/tex-aluminyum.webp") center / cover;
+  color: var(--qx-ink);
+  --qx-muted: var(--qx-steel);
+  --qx-line: var(--qx-alu-line);
+  --qx-tick: var(--qx-brass-ink);
+}
+.qx-dark {
+  background: #1B1D21 url("/assets/tex-grafit.webp") center / cover;
+  color: #EEF0F3;
+  --qx-muted: #A9AEB6;
+  --qx-line: rgba(255, 255, 255, .1);
+  --qx-tick: var(--qx-brass);
+}
+.qx-light + .qx-light, .qx-dark + .qx-dark { border-top: 1px solid var(--qx-line); }
+
+/* Başlık: solda büyük başlık, sağda açıklama — ortalanmış etiket+başlık kalıbı yerine */
+.qx-head {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 24px 64px; align-items: end;
+  margin-bottom: clamp(48px, 6vw, 80px);
+}
+.qx-head .qx-h2 { margin: 0; }
+.qx-intro { font-size: 17.5px; line-height: 1.65; color: var(--qx-muted); max-width: 48ch; margin: 0; }
+
+.qx-ticks { list-style: none; padding: 0; margin: 0 0 30px; display: grid; gap: 11px; }
+.qx-ticks li { position: relative; padding-left: 20px; font-size: 15.5px; line-height: 1.5; }
+.qx-ticks li::before { content: ""; position: absolute; left: 0; top: .72em; width: 9px; height: 2px; border-radius: 1px; background: var(--qx-tick); }
+
+.qx-btn-light { background: #F4F5F7; color: var(--qx-ink); }
+.qx-btn-light:hover { background: #fff; }
+.qx-btn-brass { background: var(--qx-brass); color: var(--qx-ink); }
+.qx-btn-brass:hover { background: #D3B06C; }
+.qx-dark .qx-btn-line { border-color: rgba(255, 255, 255, .28); color: #EEF0F3; }
+.qx-dark .qx-btn-line:hover { border-color: #EEF0F3; }
+.qx-btn { cursor: pointer; border: 0; }
+.qx-btn-line { border: 1.5px solid rgba(27, 29, 33, .28); background: transparent; }
+
+/* ---------- Nasıl çalışır: gerçek bir sıra → numaralı ---------- */
+.qx-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--qx-line); }
+.qx-step { padding: 34px 32px 8px 0; position: relative; }
+.qx-step + .qx-step { padding-left: 32px; border-left: 1px solid var(--qx-line); }
+.qx-step-no {
+  display: block; margin-bottom: 26px;
+  font-weight: 800; font-size: 76px; line-height: 0.8; font-family: "Archivo", sans-serif; font-stretch: 125%;
+  color: transparent; -webkit-text-stroke: 1.5px var(--qx-brass);
+}
+.qx-step h3 { font-size: 22px; font-weight: 700; font-stretch: 112%; margin: 0 0 10px; }
+.qx-step p { color: var(--qx-muted); font-size: 15.5px; line-height: 1.65; margin: 0; max-width: 34ch; }
+
+/* ---------- Özellikler: teknik föy ---------- */
+.qx-spec { display: grid; gap: 0; }
+.qx-spec-group { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 30px 0; border-top: 2px solid var(--qx-ink); }
+.qx-spec-label { margin: 0; font-size: 26px; font-weight: 800; font-stretch: 120%; letter-spacing: -0.02em; }
+.qx-spec-rows { margin: 0; }
+.qx-spec-row { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px 40px; padding: 18px 0; border-bottom: 1px solid var(--qx-line); }
+.qx-spec-row:first-child { padding-top: 4px; }
+.qx-spec-row:last-child { border-bottom: 0; }
+.qx-spec-row dt { font-weight: 700; font-size: 17px; font-stretch: 106%; }
+.qx-spec-row dd { margin: 0; color: var(--qx-muted); font-size: 15.5px; line-height: 1.6; }
+
+/* ---------- İki yüz ---------- */
+.qx-faces { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
+.qx-seg { display: inline-flex; padding: 4px; border-radius: 12px; border: 1px solid var(--qx-line); background: rgba(255, 255, 255, .03); margin-bottom: 30px; }
+.qx-seg button {
+  border: 0; background: none; color: var(--qx-muted); cursor: pointer;
+  font-weight: 600; font-size: 15px; line-height: 1; font-family: "Archivo", sans-serif; padding: 11px 22px; border-radius: 9px;
+  transition: background .2s, color .2s;
+}
+.qx-seg button.on { background: #F4F5F7; color: var(--qx-ink); }
+.qx-seg button:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 2px; }
+.qx-face-title { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; font-stretch: 118%; letter-spacing: -0.02em; margin: 0 0 12px; }
+.qx-face-desc { color: var(--qx-muted); font-size: 16.5px; line-height: 1.65; margin: 0 0 24px; max-width: 46ch; }
+.qx-face-note { margin: 12px 0 0; font-size: 13.5px; color: var(--qx-muted); }
+.qx-face-device { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.qx-face-device figcaption { font-size: 13px; color: var(--qx-muted); }
+
+/* ---------- Kart videosu ---------- */
+.qx-show { position: relative; min-height: min(86vh, 760px); display: flex; align-items: flex-end; overflow: hidden; background: #111214; color: #F4F5F7; }
+.qx-show-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.qx-show::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(17, 18, 20, .9) 0%, rgba(17, 18, 20, .55) 42%, rgba(17, 18, 20, 0) 72%), linear-gradient(180deg, rgba(17, 18, 20, 0) 45%, rgba(17, 18, 20, .7) 100%); }
+.qx-show-inner { position: relative; z-index: 1; padding-block: clamp(64px, 9vw, 120px); --qx-muted: #C4C8CE; }
+.qx-show-inner .qx-intro { margin-bottom: 28px; }
+
+/* ---------- Fiyatlar ---------- */
+.qx-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.qx-plan { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: rgba(255, 255, 255, .62); border: 1px solid var(--qx-alu-line); }
+.qx-plan.is-featured { background: #1B1D21; color: #EEF0F3; border-color: #1B1D21; --qx-muted: #A9AEB6; --qx-tick: var(--qx-brass); }
+.qx-plan-img { aspect-ratio: 16 / 10; overflow: hidden; background: #2A2D33; }
+.qx-plan-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qx-plan-body { display: flex; flex-direction: column; flex: 1; padding: 26px 26px 28px; }
+.qx-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.qx-plan-top h3 { margin: 0; font-size: 26px; font-weight: 800; font-stretch: 120%; letter-spacing: -0.02em; }
+.qx-plan-flag { font-size: 12.5px; font-weight: 600; color: var(--qx-ink); background: var(--qx-brass); padding: 5px 10px; border-radius: 999px; }
+.qx-plan-tag { margin: 6px 0 18px; color: var(--qx-muted); font-size: 15px; line-height: 1.5; }
+.qx-plan-price { margin: 0 0 22px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.qx-plan-price b { font-size: 48px; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1; }
+.qx-plan-price b.qx-plan-quote { font-size: 30px; }
+.qx-plan-price span { font-size: 22px; font-weight: 700; }
+.qx-plan-price small { width: 100%; font-size: 13px; color: var(--qx-muted); }
+.qx-plan .qx-ticks { margin-bottom: 28px; }
+.qx-plan .qx-btn { margin-top: auto; width: 100%; }
+.qx-plan.is-featured .qx-btn-line { border-color: rgba(255, 255, 255, .28); color: #EEF0F3; }
+
+/* ---------- SSS ---------- */
+.qx-faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 64px; align-items: start; }
+.qx-faq header { position: sticky; top: 100px; }
+.qx-faq header .qx-h2 { margin-bottom: 18px; }
+.qx-faq-list { border-top: 2px solid var(--qx-ink); }
+.qx-faq-item { border-bottom: 1px solid var(--qx-line); }
+.qx-faq-q {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 22px 0; background: none; border: 0; cursor: pointer; text-align: left;
+  font-weight: 700; font-size: 18px; line-height: 1.35; font-family: "Archivo", sans-serif; font-stretch: 104%; color: inherit;
+}
+.qx-faq-q:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 4px; }
+.qx-faq-q i { position: relative; width: 16px; height: 16px; flex-shrink: 0; }
+.qx-faq-q i::before, .qx-faq-q i::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .3s var(--qx-ease); }
+.qx-faq-q i::after { transform: rotate(90deg); }
+.qx-faq-item.open .qx-faq-q i::after { transform: rotate(0); }
+.qx-faq-a p { margin: 0 0 24px; color: var(--qx-muted); font-size: 16px; line-height: 1.7; max-width: 62ch; }
+
+/* ---------- Sipariş (mevcut form mantığı, yeni görünüm) ---------- */
+#siparis.qx-dark .order-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 64px; align-items: start; }
+#siparis .order-copy .qx-intro { margin-bottom: 30px; }
+#siparis .order-card {
+  background: #F4F5F7; color: var(--qx-ink); border-radius: 22px; padding: clamp(22px, 3vw, 36px);
+  border: 0; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .7);
+}
+#siparis .form-row { margin-bottom: 16px; }
+#siparis .form-row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+#siparis .form-row label { display: block; font-size: 14px; font-weight: 600; color: var(--qx-ink); margin-bottom: 7px; }
+#siparis .field {
+  width: 100%; height: 50px; padding: 0 14px; border-radius: 11px;
+  border: 1.5px solid #C9CDD3; background: #fff; color: var(--qx-ink);
+  font-weight: 500; font-size: 16px; font-family: "Archivo", sans-serif; transition: border-color .2s, box-shadow .2s;
+}
+#siparis textarea.field { height: auto; padding: 12px 14px; resize: vertical; }
+#siparis .field:focus { outline: none; border-color: var(--qx-signal); box-shadow: 0 0 0 3px rgba(47, 91, 255, .18); }
+#siparis .field.invalid { border-color: #C62828; }
+#siparis .form-msg { min-height: 20px; margin: 4px 0 12px; font-size: 14px; color: #B71C1C; }
+#siparis .btn.btn-primary {
+  width: 100%; height: 56px; border-radius: 12px; border: 0; cursor: pointer;
+  background: var(--qx-ink); color: #F4F5F7; box-shadow: none;
+  font-weight: 700; font-size: 16px; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 108%;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+}
+#siparis .btn.btn-primary:hover { background: #2C3036; }
+#siparis .btn.btn-primary:disabled { opacity: .7; cursor: progress; }
+#siparis .order-note { margin: 14px 0 0; font-size: 14px; color: var(--qx-steel); text-align: center; }
+#siparis .order-note a { color: var(--qx-ink) !important; font-weight: 700; }
+#siparis .order-card a[href*="login"] { color: var(--qx-ink) !important; }
+.qx-order-done { text-align: center; padding-block: 40px; }
+.qx-order-done .qx-intro { margin: 0 auto; }
+.qx-order-done-mark { width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 50%; display: grid; place-items: center; background: var(--qx-brass); color: var(--qx-ink); font-size: 28px; font-weight: 800; }
+
+/* ---------- Alt bilgi ---------- */
+.qx-foot { background: #141518; color: #A9AEB6; padding: 64px 0 28px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.qx-foot-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, .6fr)); gap: 40px; }
+.qx-foot-brand a { font-weight: 800; font-size: 24px; line-height: 1; font-family: "Archivo", sans-serif; font-stretch: 122%; color: #F4F5F7; text-decoration: none; letter-spacing: -0.02em; }
+.qx-foot-brand p { margin: 14px 0 0; font-size: 15px; line-height: 1.6; max-width: 36ch; }
+.qx-foot-col { display: flex; flex-direction: column; gap: 10px; }
+.qx-foot-col h4 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #F4F5F7; }
+.qx-foot-col a { color: #A9AEB6; text-decoration: none; font-size: 15px; }
+.qx-foot-col a:hover { color: #F4F5F7; }
+.qx-foot-col a:focus-visible, .qx-foot-brand a:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 3px; }
+.qx-foot-bot { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .08); font-size: 13.5px; }
+
+/* ---------- Duyarlı (bölümler) ---------- */
+@media (max-width: 900px) {
+  .qx-head, .qx-faces, .qx-faq, #siparis.qx-dark .order-grid { grid-template-columns: 1fr; gap: 28px; }
+  .qx-faq header { position: static; }
+  .qx-steps { grid-template-columns: 1fr; }
+  .qx-step, .qx-step + .qx-step { padding: 28px 0; border-left: 0; border-bottom: 1px solid var(--qx-line); }
+  .qx-step-no { font-size: 60px; margin-bottom: 18px; }
+  .qx-spec-group { grid-template-columns: 1fr; gap: 16px; }
+  .qx-spec-row { grid-template-columns: 1fr; gap: 4px; }
+  .qx-plans { grid-template-columns: 1fr; max-width: 520px; }
+  .qx-foot-grid { grid-template-columns: 1fr 1fr; }
+  .qx-foot-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  #siparis .form-row.two { grid-template-columns: 1fr; }
+  .qx-faq-q { font-size: 16.5px; }
 }

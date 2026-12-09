@@ -25,6 +25,8 @@ SECRETS_FILE="/root/qansvizit-gizli.txt"   # üretilen şifreler (yalnızca root
 log() { echo -e "\n\033[1;33m==> $*\033[0m"; }
 
 export DEBIAN_FRONTEND=noninteractive
+# Yeni sunucuda ilk açılışta otomatik güncelleme apt kilidini tutar; beklesin, düşmesin
+APT_OPTS=(-o DPkg::Lock::Timeout=600)
 
 # --- 1) Swap: 1-2 GB RAM'de Next.js derlemesi bellek yetmezliğine düşmesin ---
 if ! swapon --show | grep -q .; then
@@ -35,14 +37,14 @@ fi
 
 # --- 2) Sistem paketleri ---
 log "Sistem paketleri"
-apt-get update -y
-apt-get install -y curl git nginx ufw ca-certificates gnupg certbot python3-certbot-nginx
+apt-get "${APT_OPTS[@]}" update -y
+apt-get "${APT_OPTS[@]}" install -y curl git nginx ufw ca-certificates gnupg certbot python3-certbot-nginx
 
 # --- 3) Node.js 22 LTS (Next 16: Node >= 20.9) ---
 if ! node -v 2>/dev/null | grep -q '^v22'; then
   log "Node.js 22 kuruluyor"
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-  apt-get install -y nodejs
+  apt-get "${APT_OPTS[@]}" install -y nodejs
 fi
 command -v pm2 >/dev/null || npm install -g pm2
 
@@ -54,8 +56,8 @@ if ! command -v /usr/lib/postgresql/18/bin/postgres >/dev/null; then
   . /etc/os-release
   echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt ${VERSION_CODENAME}-pgdg main" \
     > /etc/apt/sources.list.d/pgdg.list
-  apt-get update -y
-  apt-get install -y postgresql-18
+  apt-get "${APT_OPTS[@]}" update -y
+  apt-get "${APT_OPTS[@]}" install -y postgresql-18
 fi
 systemctl enable --now postgresql
 

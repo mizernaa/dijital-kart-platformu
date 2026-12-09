@@ -1,10 +1,5 @@
 'use client'
 import { useState, useCallback, type FormEvent } from 'react'
-import SectionHead from './SectionHead'
-
-const CheckSvg = () => (
-  <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L19 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-)
 
 const EyeSvg = ({ open }: { open: boolean }) => open ? (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/></svg>
@@ -108,11 +103,11 @@ export default function OrderForm() {
 
   if (step === 'creating') {
     return (
-      <section className="sec-pad" id="siparis">
-        <div className="wrap" style={{ textAlign: 'center', padding: '60px 20px' }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>✓</div>
-          <h2 style={{ color: 'var(--accent)', marginBottom: 12 }}>Hesabın oluşturuldu!</h2>
-          <p style={{ color: 'var(--fg-2)', fontSize: 16 }}>
+      <section className="qx-sec qx-dark" id="siparis">
+        <div className="qx-wrap qx-order-done" role="status">
+          <div className="qx-order-done-mark" aria-hidden="true">✓</div>
+          <h2 className="qx-h2">Hesabın oluşturuldu.</h2>
+          <p className="qx-intro">
             Siparişin alındı. Panel girişine yönlendiriliyorsun — e-postan ve belirlediğin şifreyle giriş yap.
           </p>
           <div style={{ marginTop: 24, width: 40, height: 4, background: 'var(--accent)', borderRadius: 2, margin: '24px auto 0', animation: 'progress-bar 2s linear forwards' }} />
@@ -123,16 +118,15 @@ export default function OrderForm() {
   }
 
   return (
-    <section className="sec-pad" id="siparis">
-      <div className="wrap order-grid">
+    <section className="qx-sec qx-dark" id="siparis">
+      <div className="qx-wrap order-grid">
         <div className="order-copy">
-          <span className="eyebrow">Sipariş</span>
-          <h2>Kartını bugün<br/>oluştur</h2>
-          <p>Formu doldur, kartını saniyeler içinde tasarlamaya başla. Türkiye&apos;nin her yerine ücretsiz kargo.</p>
-          <ul className="order-list">
-            <li><CheckSvg/> 1-3 iş günü içinde kapında</li>
-            <li><CheckSvg/> 30 gün koşulsuz iade</li>
-            <li><CheckSvg/> Ömür boyu ücretsiz dijital profil</li>
+          <h2 className="qx-h2">Kartını bugün<br/>sipariş et.</h2>
+          <p className="qx-intro">Formu doldur; hesabın hemen açılır ve kartın hazırlanırken dijital profilini tasarlamaya başlarsın.</p>
+          <ul className="qx-ticks">
+            <li>1-3 iş günü içinde kargoda</li>
+            <li>Türkiye geneli ücretsiz kargo</li>
+            <li>30 gün içinde koşulsuz iade</li>
           </ul>
         </div>
 
@@ -173,7 +167,7 @@ export default function OrderForm() {
               <div style={{ marginTop: -8, marginBottom: 12, fontSize: 13, color: '#e57373' }}>
                 Bu e-posta ile zaten hesap var.{' '}
                 <a href={`${DASHBOARD_URL}/login`} style={{ color: 'var(--accent)', fontWeight: 600 }}>
-                  Giriş yapın →
+                  Giriş yap
                 </a>
               </div>
             )}
@@ -237,13 +231,12 @@ export default function OrderForm() {
 
             <button className={`btn btn-primary btn-lg${loading ? ' loading' : ''}`} type="submit" disabled={loading}>
               <span className="spin" aria-hidden="true"/>
-              <span className="btn-label">{loading ? 'Hesap oluşturuluyor…' : 'Siparişi Tamamla & Üye Ol'}</span>
-              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              <span className="btn-label">{loading ? 'Hesap oluşturuluyor…' : 'Siparişi tamamla ve üye ol'}</span>
             </button>
 
             <p className="order-note">
-              Sipariş vermek hesap oluşturur. Zaten üye misiniz?{' '}
-              <a href={`${DASHBOARD_URL}/login`} style={{ color: 'var(--accent)' }}>Giriş yapın</a>
+              Sipariş verdiğinde panel hesabın da açılır. Zaten üye misin?{' '}
+              <a href={`${DASHBOARD_URL}/login`} style={{ color: 'var(--accent)' }}>Giriş yap</a>
             </p>
           </form>
         </div>

@@ -1,24 +1,25 @@
 'use client'
 import { useState } from 'react'
-import SectionHead from './SectionHead'
 
+// Aynı link, iki görünüm. Sağdaki telefonlar demo profillerin (Elif Yıldız, Can Deniz)
+// sadeleştirilmiş temsilidir ve açıkça "Örnek profil" diye etiketlenir.
 const FACES = {
   business: {
-    tag: 'İŞ KARTI',
+    tag: 'İş kartı',
     title: 'Kurumsal imzan',
-    desc: 'Sinematik bir dijital kartvizit: hizmetlerin, projelerin, referansların, vCard ve QR — hepsi tek linkte.',
-    bullets: ['Tek dokunuşla rehbere kayıt', 'Projeler & referanslar vitrini', 'Randevu ve teklif kanalları'],
+    desc: 'Hizmetlerin, projelerin, referansların, rehbere kaydet ve QR: hepsi tek linkte, sinematik bir dijital kartvizitte.',
+    bullets: ['Tek dokunuşla rehbere kayıt', 'Projeler ve referanslar vitrini', 'Randevu ve teklif bağlantıları'],
     demo: '/u/elifyildiz',
-    demoName: 'Elif Yıldız — Mimar',
+    demoName: 'Elif Yıldız, mimar',
     accent: '#d9a93f',
   },
   social: {
-    tag: 'SOSYAL',
+    tag: 'Sosyal',
     title: 'Senin sahnen',
-    desc: 'Bento Sahne: poster kapak, linklerin, fotoğrafların, müziğin ve notların — kişiliğini yansıtan tek sayfa.',
-    bullets: ['Vibe temaları & animasyonlu zemin', 'Linktree + galeri + mini blog', 'Spotify çalar & tepki sayacı'],
+    desc: 'Poster kapak, bağlantıların, fotoğrafların, müziğin ve notların: kişiliğini yansıtan tek bir sayfa.',
+    bullets: ['Hazır temalar ve hareketli zemin', 'Bağlantılar, galeri ve kısa notlar', 'Spotify çalar ve tepki sayacı'],
     demo: '/u/candeniz',
-    demoName: 'Can Deniz — İçerik Üreticisi',
+    demoName: 'Can Deniz, içerik üreticisi',
     accent: '#e635ff',
   },
 } as const
@@ -26,48 +27,32 @@ const FACES = {
 export default function TwoFaces() {
   const [face, setFace] = useState<'business' | 'social'>('business')
   const f = FACES[face]
-
   return (
-    <section className="sec-pad" id="iki-yuz">
-      <div className="wrap">
-        <SectionHead eyebrow="Tek kart, iki yüz" title="İster iş, ister sosyal — sen seç" />
-
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 36 }}>
-          <div style={{ display: 'inline-flex', gap: 4, padding: 4, borderRadius: 999, border: '1px solid var(--line)', background: 'var(--bg-2)' }}>
-            {(['business', 'social'] as const).map(k => (
-              <button key={k} onClick={() => setFace(k)}
-                style={{
-                  padding: '10px 26px', borderRadius: 999, border: 0, cursor: 'pointer',
-                  fontFamily: 'inherit', fontSize: 14, fontWeight: 700, transition: 'all .3s',
-                  background: face === k ? FACES[k].accent : 'transparent',
-                  color: face === k ? '#14100a' : 'var(--muted)',
-                }}>
-                {FACES[k].tag}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 32, alignItems: 'center' }}>
+    <section className="qx-sec qx-dark" id="iki-yuz">
+      <div className="qx-wrap">
+        <header className="qx-head">
+          <h2 className="qx-h2">İş için mi,<br />sosyal için mi?</h2>
+          <p className="qx-intro">Aynı kart, aynı link, iki ayrı görünüm. Hangisinin yayında olacağını panelden tek tıkla seçersin.</p>
+        </header>
+        <div className="qx-faces">
           <div>
-            <div style={{ fontSize: 12, letterSpacing: '.3em', color: f.accent, fontWeight: 700, marginBottom: 12 }}>{f.tag}</div>
-            <h3 style={{ fontSize: 'clamp(26px,4vw,38px)', lineHeight: 1.1, marginBottom: 14 }}>{f.title}</h3>
-            <p style={{ color: 'var(--muted)', fontSize: 15.5, lineHeight: 1.7, marginBottom: 18 }}>{f.desc}</p>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px', display: 'flex', flexDirection: 'column', gap: 9 }}>
-              {f.bullets.map(b => (
-                <li key={b} style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, color: 'var(--text)' }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: f.accent, flexShrink: 0 }} />{b}
-                </li>
+            <div className="qx-seg" role="tablist" aria-label="Profil görünümü">
+              {(['business', 'social'] as const).map(k => (
+                <button key={k} role="tab" aria-selected={face === k} className={face === k ? 'on' : ''} onClick={() => setFace(k)}>
+                  {FACES[k].tag}
+                </button>
               ))}
+            </div>
+            <h3 className="qx-face-title">{f.title}</h3>
+            <p className="qx-face-desc">{f.desc}</p>
+            <ul className="qx-ticks">
+              {f.bullets.map(b => <li key={b}>{b}</li>)}
             </ul>
-            <a href={f.demo} target="_blank" rel="noopener noreferrer" className="btn btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              Canlı örneği gör — {f.demoName} →
-            </a>
-            <p style={{ fontSize: 12, color: 'var(--faint)', marginTop: 10 }}>Panelden tek tıkla mod değiştirebilirsin; aynı link, iki yüz.</p>
+            <a href={f.demo} target="_blank" rel="noopener noreferrer" className="qx-btn qx-btn-light">Örnek profili aç</a>
+            <p className="qx-face-note">Örnek: {f.demoName}</p>
           </div>
-
-          {/* Telefon temsili */}
+          <figure className="qx-face-device">
+          {/* Örnek profilin telefon temsili */}
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <div style={{ width: 230, borderRadius: 32, padding: 8, background: '#0b0b0c', border: '1px solid rgba(255,255,255,.1)', boxShadow: '0 30px 80px -20px rgba(0,0,0,.6)' }}>
               <div style={{ borderRadius: 24, overflow: 'hidden', height: 420, position: 'relative', background: face === 'business' ? '#0d0b08' : 'linear-gradient(165deg,#1a0938,#2d0b5a)', transition: 'background .5s' }}>
@@ -120,6 +105,8 @@ export default function TwoFaces() {
               </div>
             </div>
           </div>
+            <figcaption>Örnek profil</figcaption>
+          </figure>
         </div>
       </div>
     </section>
