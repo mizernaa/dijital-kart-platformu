@@ -15,9 +15,18 @@ export const metadata: Metadata = {
   keywords: [
     'dijital kartvizit', 'NFC kartvizit', 'QR kartvizit', 'akıllı kartvizit',
     'dijital kimlik kartı', 'NFC kart', 'sanal kartvizit', 'online kartvizit',
-    'temassız kartvizit', 'qansvizit', 'Q-Kart',
+    'temassız kartvizit', 'metal kartvizit', 'NFC kartvizit fiyat', 'kurumsal dijital kartvizit',
+    'qansvizit', 'Q-Kart',
   ],
+  applicationName: 'Q-Kart',
+  category: 'business',
   alternates: { canonical: '/' },
+  // Search Console / Yandex / Bing doğrulama kodları sunucudaki .env.local'den gelir.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    yandex: process.env.YANDEX_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined,
+  },
   robots: {
     index: true,
     follow: true,

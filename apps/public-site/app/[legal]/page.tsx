@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: doc.title,
     description: doc.description,
     alternates: { canonical: `/${doc.slug}` },
+    openGraph: { title: doc.title, description: doc.description, type: 'article', url: `/${doc.slug}`, siteName: 'Q-Kart', locale: 'tr_TR', images: '/assets/og-image.jpg' },
   }
 }
 

@@ -1,21 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
 
-// Paketler admin panelinden (PricingPlan) gelir; buradaki metin yalnızca düzen.
-interface Plan {
-  id: string
-  slug: string
-  displayName: string
-  tagline: string
-  price: number | null
-  priceLabel: string | null
-  currency: string
-  period: string
-  featured: boolean
-  features: string[]
-  ctaText: string
-}
+import type { Plan } from '@/lib/plans'
 
+// Paketler admin panelinden (PricingPlan) gelir; sunucuda çekilip prop olarak verilir.
+// Sunucu çekemediyse (API kapalıydı) istemcide bir kez daha denenir.
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 const IMG: Record<string, string> = {
   klasik: '/assets/plan-klasik.jpg',
@@ -23,10 +12,11 @@ const IMG: Record<string, string> = {
   kurumsal: '/assets/plan-kurumsal.jpg',
 }
 
-export default function Pricing() {
-  const [plans, setPlans] = useState<Plan[]>([])
+export default function Pricing({ initialPlans = [] }: { initialPlans?: Plan[] }) {
+  const [plans, setPlans] = useState<Plan[]>(initialPlans)
 
   useEffect(() => {
+    if (initialPlans.length) return
     fetch(`${API_URL}/p/plans`)
       .then(r => r.json())
       .then(d => { if (d.success) setPlans(d.data) })

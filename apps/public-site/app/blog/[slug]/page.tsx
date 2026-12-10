@@ -28,7 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/blog/${post.slug}`,
       publishedTime: post.date,
       locale: 'tr_TR',
+      siteName: 'Q-Kart',
+      images: '/assets/og-image.jpg',
     },
+    twitter: { card: 'summary_large_image', title: post.title, description: post.description, images: ['/assets/og-image.jpg'] },
   }
 }
 
@@ -36,16 +39,34 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getPost((await params).slug)
   if (!post) notFound()
 
+  const url = `${SITE}/blog/${post.slug}`
+  const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: 'Q-Kart', url: SITE, logo: `${SITE}/assets/logo-512.png` }
   const jsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    inLanguage: 'tr-TR',
-    author: { '@type': 'Organization', name: 'Q-Kart', url: SITE },
-    publisher: { '@type': 'Organization', name: 'Q-Kart', url: SITE },
-    mainEntityOfPage: `${SITE}/blog/${post.slug}`,
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.description,
+        image: `${SITE}/assets/og-image.jpg`,
+        datePublished: post.date,
+        dateModified: post.date,
+        inLanguage: 'tr-TR',
+        author: org,
+        publisher: org,
+        mainEntityOfPage: url,
+        articleSection: post.sections.map(s => s.h),
+        about: { '@type': 'Thing', name: 'NFC dijital kartvizit' },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Q-Kart', item: SITE },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: url },
+        ],
+      },
+    ],
   }
 
   return (
