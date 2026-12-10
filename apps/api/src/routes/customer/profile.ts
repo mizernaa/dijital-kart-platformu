@@ -4,6 +4,7 @@ import multer from 'multer'
 import { prisma } from '@dkp/database'
 import { AppError } from '../../middleware/errorHandler'
 import { processAndSaveImage } from '../../utils/imageProcessor'
+import { notifyProfile } from '../../utils/indexNow'
 
 export const profileRouter = Router()
 
@@ -108,6 +109,7 @@ profileRouter.put('/', async (req, res, next) => {
       data: body.data,
     })
 
+    notifyProfile(profile.slug)
     res.json({ success: true, data: profile })
   } catch (err) {
     next(err)

@@ -24,4 +24,5 @@ fi
 pm2 reload dkp-web
 pm2 reload dkp-public
 pm2 save
+bash deploy/indexnow.sh || true
 echo "GUNCELLEME TAMAM"
