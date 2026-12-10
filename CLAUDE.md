@@ -71,6 +71,8 @@ Root `package.json` `overrides` pin a single React 19 + @types/react 19 across t
 
 ## Key Data Model Facts
 
+- **Pre-provisioned cards (`Card`):** NFC/QR encodes `/k/<code>` (8 chars, no 0/O/1/I). `UNASSIGNED` → public-site `/k/[code]` offers activation (panel `/register?card=` or `/login?card=`); `ACTIVE` → redirects to `/u/<slug>?source=nfc`; `DISABLED` → "card no longer used". Card linking goes through `utils/cards.ts` `claimCard` (conditional update, race-safe); signup + card link share one transaction in `utils/selfRegister.ts`. Admin: `/admin/cards` (batches, CSV for the printer).
+
 - A `User` always has exactly one `Profile` (created automatically on user creation by the admin endpoint).
 - `Profile.slug` equals `User.username` by default; it's the public URL identifier.
 - `Profile.isPublished = false` means the public page returns 404.

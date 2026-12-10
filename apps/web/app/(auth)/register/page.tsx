@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -20,6 +20,12 @@ export default function RegisterPage() {
   const router = useRouter()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  // Ön tanımlı karttan gelindiyse (/register?card=KOD) hesap açılırken kart da bağlanır
+  const [card, setCard] = useState('')
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get('card')
+    if (c && /^[A-Za-z0-9-]{4,32}$/.test(c)) setCard(c.toUpperCase())
+  }, [])
 
   const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -29,10 +35,12 @@ export default function RegisterPage() {
     setLoading(true)
     setError('')
     try {
-      const res = await api.post('/auth/register', data)
+      const res = card
+        ? await api.post(`/p/card/${encodeURIComponent(card)}/activate`, data)
+        : await api.post('/auth/register', data)
       const { accessToken, refreshToken, user } = res.data.data
       setAuth({ accessToken, refreshToken }, user)
-      router.replace('/dashboard')
+      router.replace(card ? '/dashboard?kart=etkin' : '/dashboard')
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
       setError(msg || 'Kayıt başarısız.')
@@ -47,8 +55,11 @@ export default function RegisterPage() {
         <a href="/" className="login-brand">Q-Kart</a>
 
         <div className="login-head">
-          <h1>Hesap oluştur</h1>
-          <p>Dijital kartvizitini birkaç dakikada kur.</p>
+          <h1>{card ? 'Kartını etkinleştir' : 'Hesap oluştur'}</h1>
+          <p>{card
+            ? 'Hesabını kur; kartın otomatik olarak profiline bağlanacak.'
+            : 'Dijital kartvizitini birkaç dakikada kur.'}</p>
+          {card && <p className="login-card-code">Kart kodu: <b>{card}</b></p>}
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
@@ -77,12 +88,12 @@ export default function RegisterPage() {
 
           <button type="submit" disabled={loading} className="login-btn">
             {loading ? <span className="login-spinner" aria-hidden="true" /> : null}
-            {loading ? 'Oluşturuluyor…' : 'Hesap oluştur'}
+            {loading ? 'Oluşturuluyor…' : card ? 'Hesabı kur ve kartı bağla' : 'Hesap oluştur'}
           </button>
         </form>
 
         <p className="login-back">
-          Zaten hesabın var mı? <a href="/login">Giriş yap</a>
+          Zaten hesabın var mı? <a href={card ? `/login?card=${card}` : "/login"}>Giriş yap</a>
         </p>
       </div>
     </div>

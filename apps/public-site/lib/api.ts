@@ -20,3 +20,16 @@ export async function trackEvent(slug: string, payload: {
     })
   } catch {}
 }
+
+export type CardLookup =
+  | { status: 'ACTIVE'; slug: string; isPublished: boolean }
+  | { status: 'UNASSIGNED'; code: string }
+  | { status: 'DISABLED' }
+
+// Ön tanımlı kart (/k/[code]) durumunu sorar; bulunamazsa null
+export async function fetchCard(code: string): Promise<CardLookup | null> {
+  const res = await fetch(`${API_URL}/p/card/${encodeURIComponent(code)}`, { cache: 'no-store' })
+  if (!res.ok) return null
+  const json = await res.json()
+  return json.data
+}

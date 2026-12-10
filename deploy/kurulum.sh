@@ -145,6 +145,7 @@ EOF
 API_URL=http://127.0.0.1:3001
 NEXT_PUBLIC_API_URL=https://api.qansvizit.com
 NEXT_PUBLIC_PUBLIC_SITE_URL=https://qansvizit.com
+NEXT_PUBLIC_DASHBOARD_URL=https://panel.qansvizit.com
 EOF
 fi
 

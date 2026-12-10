@@ -7,6 +7,7 @@ import { statsRouter } from './stats'
 import { platformAnalyticsRouter } from './platform-analytics'
 import { ordersRouter } from './orders'
 import { pricingRouter } from './pricing'
+import { cardsRouter } from './cards'
 
 export const adminRouter = Router()
 
@@ -20,3 +21,4 @@ adminRouter.use('/stats', statsRouter)
 adminRouter.use('/analytics', platformAnalyticsRouter)
 adminRouter.use('/orders', ordersRouter)
 adminRouter.use('/pricing', pricingRouter)
+adminRouter.use('/cards', cardsRouter)

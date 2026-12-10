@@ -92,6 +92,12 @@ enum ProfileShape {
   HEXAGON
 }
 
+enum CardStatus {
+  UNASSIGNED // basıldı, henüz kimseye bağlanmadı
+  ACTIVE     // bir kullanıcının profiline bağlı
+  DISABLED   // kayıp/iptal: okutulunca hiçbir profile gitmez
+}
+
 enum NfcOrderStatus {
   PENDING
   PRODUCTION
@@ -144,6 +150,7 @@ model User {
   teamInvitations   TeamInvitation[] @relation("TeamInvitations")
   notifications     Notification[]
   pushTokens        PushToken[]
+  cards             Card[]
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
@@ -409,4 +416,21 @@ model PricingPlan {
   ctaText     String  @default("Seç")
   sortOrder   Int     @default(0)
   isActive    Boolean @default(true)
+}
+
+// Ön tanımlı fiziksel kart. NFC/QR içinde yalnızca /k/<code> yazar; kart ilk okutulduğunda
+// sahibi hesabını kurar ve kart onun profiline bağlanır. Profil adı değişse de kart çalışmaya devam eder.
+model Card {
+  id          String     @id @default(cuid())
+  code        String     @unique // 8 karakter, karışan harfler (0/O, 1/I) yok
+  batch       String?    // basım partisi, örn. "Aralık 2026"
+  status      CardStatus @default(UNASSIGNED)
+  userId      String?
+  user        User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  activatedAt DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([batch])
+  @@index([userId])
+  @@index([status])
 }

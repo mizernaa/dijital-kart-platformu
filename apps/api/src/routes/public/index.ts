@@ -9,8 +9,12 @@ import { generateVCard } from '../../utils/vcard'
 import { sendEmail, escapeHtml } from '../../utils/email'
 import { sendPushToUser } from '../../utils/push'
 import { ProfileDetail } from '@dkp/types'
+import { publicCardsRouter } from './cards'
 
 export const publicRouter = Router()
+
+// Ön tanımlı kartlar: /p/card/:code — /:slug yakalayıcılarından ÖNCE bağlanmalı
+publicRouter.use('/card', publicCardsRouter)
 
 // Form spam'ine karşı sıkı limit (genel limiter 200/15dk'dan ayrı)
 const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false })

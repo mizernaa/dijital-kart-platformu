@@ -152,3 +152,5 @@
   .login-head h1 { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .login-spinner { animation-duration: 2s; } }
+.login-card-code { margin-top: 14px; display: inline-block; padding: 6px 12px; border-radius: 8px; background: #E6E8EB; font-size: 13.5px; color: var(--l-steel); }
+.login-card-code b { color: var(--l-ink); letter-spacing: .08em; }

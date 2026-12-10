@@ -25,6 +25,7 @@ const adminNav: NavItem[] = [
   { href: '/admin/packages', label: 'Paketler', icon: <Package size={18} /> },
   { href: '/admin/orders', label: 'Siparişler', icon: <ShoppingBag size={18} /> },
   { href: '/admin/nfc-orders', label: 'NFC Siparişler', icon: <Wifi size={18} /> },
+  { href: '/admin/cards', label: 'Kartlar', icon: <CreditCard size={18} /> },
   { href: '/admin/pricing', label: 'Fiyatlar', icon: <Tag size={18} /> },
   { href: '/admin/analytics', label: 'Analitik', icon: <TrendingUp size={18} /> },
 ]

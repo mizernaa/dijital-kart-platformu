@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import CardNotice from '@/components/CardNotice'
 import { api } from '@/lib/api'
 import { getAuthUser } from '@/lib/auth'
 import {
@@ -127,6 +128,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5 animate-fade-up">
+
+      <CardNotice />
 
       {/* ── Yayında Değil Uyarısı ─────────────────────────────── */}
       {profile && !profile.isPublished && (

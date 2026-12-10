@@ -601,3 +601,14 @@
   .qx-blogbar nav > a:not(.qx-btn) { display: none; }
   .qx-post section p { font-size: 16.5px; }
 }
+
+/* ---------- Kart etkinleştirme (/k/[code]) ---------- */
+.qx-claim { flex: 1; min-height: 100vh; display: flex; align-items: center; }
+.qx-claim-in { max-width: 640px; }
+.qx-claim-brand { display: inline-block; margin-bottom: 48px; font-weight: 800; font-size: 24px; font-stretch: 122%; letter-spacing: -0.02em; color: #F4F5F7; text-decoration: none; }
+.qx-claim .qx-intro { margin-bottom: 34px; }
+.qx-claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.qx-claim-code { margin: 28px 0 0; font-size: 14px; color: var(--qx-muted); }
+.qx-claim-code b { color: #EEF0F3; letter-spacing: .08em; font-weight: 700; }
+.qx-claim a:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 3px; }
+@media (max-width: 560px) { .qx-claim-actions .qx-btn { width: 100%; } }

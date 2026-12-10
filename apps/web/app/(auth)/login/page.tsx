@@ -19,6 +19,8 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [welcome, setWelcome] = useState(false)
+  // Ön tanımlı karttan gelindiyse (/login?card=KOD) girişten sonra kart bu hesaba bağlanır
+  const [card, setCard] = useState('')
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -30,6 +32,8 @@ export default function LoginPage() {
     const email = p.get('email')
     if (email) setValue('username', email)
     if (p.get('welcome') === '1') setWelcome(true)
+    const c = p.get('card')
+    if (c && /^[A-Za-z0-9-]{4,32}$/.test(c)) setCard(c.toUpperCase())
   }, [setValue])
 
   const onSubmit = async (data: FormData) => {
@@ -46,6 +50,16 @@ export default function LoginPage() {
       }
 
       if (user.role === 'CUSTOMER') {
+        if (card) {
+          try {
+            await api.post('/customer/cards/claim', { code: card })
+            router.replace('/dashboard?kart=etkin')
+          } catch (e: unknown) {
+            const m = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
+            router.replace('/dashboard?kart=hata&neden=' + encodeURIComponent(m || 'Kart bağlanamadı.'))
+          }
+          return
+        }
         router.replace('/dashboard')
       } else {
         router.replace('/admin/dashboard')
@@ -65,8 +79,9 @@ export default function LoginPage() {
         <a href="/" className="login-brand">Q-Kart</a>
 
         <div className="login-head">
-          <h1>{welcome ? 'Hesabın hazır.' : 'Tekrar hoş geldin'}</h1>
-          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap.' : 'Panelini yönetmek için giriş yap.'}</p>
+          <h1>{welcome ? 'Hesabın hazır.' : card ? 'Kartını hesabına bağla' : 'Tekrar hoş geldin'}</h1>
+          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap.' : card ? 'Giriş yaptığında kart profiline bağlanacak.' : 'Panelini yönetmek için giriş yap.'}</p>
+          {card && <p className="login-card-code">Kart kodu: <b>{card}</b></p>}
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
@@ -110,7 +125,7 @@ export default function LoginPage() {
           <a href="/forgot-password">Şifremi unuttum</a>
         </p>
         <p className="login-back">
-          Hesabın yok mu? <a href="/register">Kayıt ol</a>
+          Hesabın yok mu? <a href={card ? `/register?card=${card}` : "/register"}>Kayıt ol</a>
         </p>
         <p className="login-back login-home">
           <a href="/">Ana sayfaya dön</a>
