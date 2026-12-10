@@ -9,6 +9,9 @@ const manrope = Manrope({ subsets: ['latin'], variable: '--font-manrope' })
 export const metadata: Metadata = {
   title: 'Q-Kart',
   description: 'QR ve NFC ile paylaşılan dijital kartvizit platformu',
+  // Panel (giriş, kayıt, yönetim) arama sonuçlarında çıkmamalı; tanıtım sitesi qansvizit.com.
+  // robots.txt engellemiyor ki Google bu etiketi okuyabilsin.
+  robots: { index: false, follow: false },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
