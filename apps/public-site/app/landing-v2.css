@@ -425,6 +425,11 @@
   font-weight: 800; font-size: 76px; line-height: 0.8; font-family: "Archivo", sans-serif; font-stretch: 125%;
   color: transparent; -webkit-text-stroke: 1.5px var(--qx-brass);
 }
+.qx-step-media {
+  aspect-ratio: 1 / 1; margin-bottom: 30px; border-radius: 16px; overflow: hidden;
+  background: #232529; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06);
+}
+.qx-media { display: block; width: 100%; height: 100%; object-fit: cover; }
 .qx-step h3 { font-size: 22px; font-weight: 700; font-stretch: 112%; margin: 0 0 10px; }
 .qx-step p { color: var(--qx-muted); font-size: 15.5px; line-height: 1.65; margin: 0; max-width: 34ch; }
 
@@ -438,6 +443,22 @@
 .qx-spec-row:last-child { border-bottom: 0; }
 .qx-spec-row dt { font-weight: 700; font-size: 17px; font-stretch: 106%; }
 .qx-spec-row dd { margin: 0; color: var(--qx-muted); font-size: 15.5px; line-height: 1.6; }
+
+/* Kartın / Ekibin: hareketli görüntülü iki kutu */
+.qx-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.qx-duo-media {
+  aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; margin-bottom: 26px;
+  background: var(--qx-alu-line); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 18px 40px -28px rgba(27, 29, 33, .55);
+}
+.qx-duo-tile .qx-spec-label { margin-bottom: 14px; }
+.qx-duo-rows { margin: 0; display: grid; gap: 0; }
+.qx-duo-rows > div { padding: 12px 0; border-top: 1px solid var(--qx-line); }
+.qx-duo-rows dt, .qx-profile-grid dt { font-weight: 700; font-size: 16.5px; font-stretch: 106%; }
+.qx-duo-rows dd, .qx-profile-grid dd { margin: 4px 0 0; color: var(--qx-muted); font-size: 15px; line-height: 1.55; }
+
+/* Profilin: kısa ızgara */
+.qx-profile { margin-top: clamp(56px, 7vw, 88px); padding-top: 28px; border-top: 2px solid var(--qx-ink); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+.qx-profile-grid { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; }
 
 /* ---------- İki yüz ---------- */
 .qx-faces { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 56px; align-items: center; }
@@ -561,6 +582,10 @@
   .qx-step-no { font-size: 60px; margin-bottom: 18px; }
   .qx-spec-group { grid-template-columns: 1fr; gap: 16px; }
   .qx-spec-row { grid-template-columns: 1fr; gap: 4px; }
+  .qx-duo { grid-template-columns: 1fr; gap: 48px; }
+  .qx-profile { grid-template-columns: 1fr; gap: 18px; }
+  .qx-profile-grid { grid-template-columns: 1fr 1fr; gap: 22px 24px; }
+  .qx-step-media { max-width: 520px; }
   .qx-plans { grid-template-columns: 1fr; max-width: 520px; }
   .qx-foot-grid { grid-template-columns: 1fr 1fr; }
   .qx-foot-brand, .qx-foot-contact { grid-column: 1 / -1; }

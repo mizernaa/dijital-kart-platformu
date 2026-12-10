@@ -10,7 +10,7 @@ const goTo = (id: string) => (e: React.MouseEvent) => {
 export default function VideoShowcase() {
   return (
     <section className="qx-show" id="kart">
-      <LazyVideo className="qx-show-video" src="/assets/card-reveal.mp4" poster="/assets/card-reveal-poster.jpg" />
+      <LazyVideo className="qx-show-video" src="/assets/v2/vitrin.mp4" poster="/assets/v2/vitrin.webp" />
       <div className="qx-wrap qx-show-inner">
         <h2 className="qx-h2">Bir kart kadar<br />kişisel.</h2>
         <p className="qx-intro">

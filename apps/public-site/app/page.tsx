@@ -16,7 +16,7 @@ import { fetchPlans, type Plan } from '@/lib/plans'
 import { jsonLdHtml } from '@/lib/jsonLd'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
-const PLAN_IMG: Record<string, string> = { klasik: 'plan-klasik.jpg', metal: 'plan-metal.jpg', kurumsal: 'plan-kurumsal.jpg' }
+const PLAN_IMG: Record<string, string> = { klasik: 'v2/plan-klasik.webp', metal: 'v2/plan-metal.webp', kurumsal: 'v2/plan-kurumsal.webp' }
 
 // Teslimat ve iade koşulları /iade sayfasıyla aynı olmalı.
 const SHIPPING = {

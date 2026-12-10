@@ -7,9 +7,9 @@ import type { Plan } from '@/lib/plans'
 // Sunucu çekemediyse (API kapalıydı) istemcide bir kez daha denenir.
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 const IMG: Record<string, string> = {
-  klasik: '/assets/plan-klasik.jpg',
-  metal: '/assets/plan-metal.jpg',
-  kurumsal: '/assets/plan-kurumsal.jpg',
+  klasik: '/assets/v2/plan-klasik.webp',
+  metal: '/assets/v2/plan-metal.webp',
+  kurumsal: '/assets/v2/plan-kurumsal.webp',
 }
 
 export default function Pricing({ initialPlans = [] }: { initialPlans?: Plan[] }) {
