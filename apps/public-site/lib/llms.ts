@@ -63,6 +63,7 @@ ${LEGAL_DOCS.map(d => `- [${d.title}](${SITE}/${d.slug})`).join('\n')}
 
 - WhatsApp ve telefon: ${COMPANY.phone}
 - E-posta: ${COMPANY.email}
+${COMPANY.socials.map(s => `- ${s.name}: ${s.url}`).join('\n')}
 - Adres: ${COMPANY.address}
 `
 

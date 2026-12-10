@@ -57,6 +57,9 @@ export default function Footer() {
           <a href={whatsappHref()} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           <a href={telHref(COMPANY.phone)}>{COMPANY.phone}</a>
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          {COMPANY.socials.map(s => (
+            <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer me">{s.name}</a>
+          ))}
           <address>{COMPANY.address}</address>
         </div>
       </div>

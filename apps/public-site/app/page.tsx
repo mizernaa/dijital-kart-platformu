@@ -81,6 +81,7 @@ function jsonLd(plans: Plan[]) {
         areaServed: { '@type': 'Country', name: 'Türkiye' },
         contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: COMPANY.phone.replace(/\s/g, ''), email: COMPANY.email, availableLanguage: 'Turkish' },
         hasMerchantReturnPolicy: RETURNS,
+        sameAs: COMPANY.socials.map(s => s.url),
       },
       {
         '@type': 'WebSite',

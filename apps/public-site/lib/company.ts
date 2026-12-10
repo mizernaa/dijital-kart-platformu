@@ -12,6 +12,8 @@ export const COMPANY = {
   taxOffice: 'Beykoz V.D.',
   taxNo: '629055119',
   site: 'qansvizit.com',
+  // Şirketin resmi hesapları (axelis.com.tr'de listelenenler). Yeni hesap açılınca buraya ekle.
+  socials: [{ name: 'Instagram', url: 'https://www.instagram.com/qansbilisim/' }],
 } as const
 
 export const telHref = (p: string) => `tel:${p.replace(/\s/g, '')}`
