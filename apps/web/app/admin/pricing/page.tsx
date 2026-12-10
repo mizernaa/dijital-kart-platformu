@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { Check, Plus, Trash2, GripVertical } from 'lucide-react'
+import { Check, Plus, Trash2, Eye, EyeOff } from 'lucide-react'
 
 interface Plan {
   id: string
@@ -80,6 +80,14 @@ export default function PricingPage() {
     setSaving(false)
   }
 
+  // Ürünü sitede ve müşteri panelinde göster / gizle
+  const toggleActive = async (plan: Plan) => {
+    await api.put(`/admin/pricing/${plan.id}`, { isActive: !plan.isActive })
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2000)
+    fetchPlans()
+  }
+
   const addFeature = () => {
     if (!newFeature.trim()) return
     setEditForm(f => ({ ...f, features: [...(f.features || []), newFeature.trim()] }))
@@ -97,8 +105,8 @@ export default function PricingPage() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Landing Fiyatları</h1>
-          <p className="text-sm text-gray-500 mt-1">Burada yaptığın değişiklikler anında landing page'e yansır.</p>
+          <h1 className="text-2xl font-bold text-gray-900">Ürünler ve Fiyatlar</h1>
+          <p className="text-sm text-gray-500 mt-1">Buradaki ürünler tanıtım sitesinde ve müşterinin sipariş ekranında görünür. Gizli ürünler hiçbir yerde gösterilmez. Siteye yansıması 10 dakikayı bulabilir.</p>
         </div>
         {saved && (
           <span className="flex items-center gap-1.5 text-green-600 text-sm font-medium">
@@ -117,15 +125,23 @@ export default function PricingPage() {
                   <span className="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-medium">En Popüler</span>
                 )}
                 {!plan.isActive && (
-                  <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">Pasif</span>
+                  <span className="text-xs px-2 py-0.5 bg-red-50 text-red-600 rounded-full font-medium">Gizli</span>
                 )}
               </div>
+              <div className="flex items-center gap-3">
+              {editId !== plan.id && (
+                <button onClick={() => toggleActive(plan)}
+                  className={`inline-flex items-center gap-1 text-sm font-medium ${plan.isActive ? 'text-gray-500 hover:text-gray-700' : 'text-green-600 hover:text-green-700'}`}>
+                  {plan.isActive ? <><EyeOff size={14} /> Gizle</> : <><Eye size={14} /> Yayınla</>}
+                </button>
+              )}
               <button
                 onClick={() => editId === plan.id ? setEditId(null) : openEdit(plan)}
                 className="text-sm text-blue-600 hover:underline"
               >
                 {editId === plan.id ? 'İptal' : 'Düzenle'}
               </button>
+              </div>
             </div>
 
             {editId === plan.id ? (
@@ -215,7 +231,7 @@ export default function PricingPage() {
                       onChange={e => setEditForm(f => ({ ...f, isActive: e.target.checked }))}
                       className="w-4 h-4 rounded"
                     />
-                    <span className="text-sm text-gray-700">Aktif</span>
+                    <span className="text-sm text-gray-700">Yayında (sitede ve panelde görünsün)</span>
                   </label>
                 </div>
 

@@ -9,6 +9,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 const IMG: Record<string, string> = {
   klasik: '/assets/v2/plan-klasik.webp',
   metal: '/assets/v2/plan-metal.webp',
+  ahsap: '/assets/v2/plan-ahsap.webp',
+  // Anahtarlıkta ürünün kendisi yerine kullanım anı (okutup Instagram'ı vermek) daha çok şey anlatıyor
+  anahtarlik: '/assets/v2/plan-anahtarlik-sahne.webp',
   kurumsal: '/assets/v2/plan-kurumsal.webp',
 }
 

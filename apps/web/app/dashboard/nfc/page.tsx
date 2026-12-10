@@ -1,9 +1,19 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
+import { SITE_URL } from '@/lib/site'
 import { Package, Truck, CheckCircle, XCircle, Clock, ChevronDown, Check, Plus, ImagePlus, Trash2 } from 'lucide-react'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
+
+// Ürün görselleri tanıtım sitesinde duruyor (public-site/public/assets/v2)
+const PLAN_IMG: Record<string, string> = {
+  klasik: 'plan-klasik.webp',
+  metal: 'plan-metal.webp',
+  ahsap: 'plan-ahsap.webp',
+  anahtarlik: 'plan-anahtarlik.webp',
+  kurumsal: 'plan-kurumsal.webp',
+}
 
 interface NfcOrder {
   id: string
@@ -239,12 +249,17 @@ export default function NfcPage() {
             {submitted ? null : (
               <>
                 {/* Kart modelleri */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
                   {plans.map(p => {
                     const selected = model === p.displayName
                     return (
                       <button key={p.id} onClick={() => setModel(p.displayName)}
-                        className={`relative text-left rounded-xl border-2 p-4 transition-all hover:border-blue-300 ${selected ? 'border-blue-500 ring-2 ring-blue-200 bg-blue-50' : 'border-gray-200'}`}>
+                        className={`relative text-left rounded-xl border-2 p-3 sm:p-4 transition-all hover:border-blue-300 ${selected ? 'border-blue-500 ring-2 ring-blue-200 bg-blue-50' : 'border-gray-200'}`}>
+                        {PLAN_IMG[p.slug] && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={`${SITE_URL}/assets/v2/${PLAN_IMG[p.slug]}`} alt="" loading="lazy"
+                            className="w-full aspect-[3/2] object-cover rounded-lg mb-3 bg-gray-100" />
+                        )}
                         {p.featured && <span className="absolute top-2 right-2 text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">Popüler</span>}
                         <p className="font-bold text-gray-900">{p.displayName}</p>
                         <p className="text-lg font-extrabold text-gray-900 mt-1">{priceText(p)}<span className="text-xs font-medium text-gray-400 ml-1">{p.period}</span></p>
