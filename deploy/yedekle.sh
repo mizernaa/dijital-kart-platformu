@@ -8,7 +8,8 @@ APP=/var/www/dijital-kart-platformu
 STAMP=$(date +%Y%m%d_%H%M)
 mkdir -p "$DIR" && chmod 700 "$DIR"
 
-sudo -u postgres pg_dump -Fc dijital_kart_db -f "$DIR/db_$STAMP.dump"
+# Klasör yalnızca root'a açık (700); dosyayı postgres değil root yazar.
+sudo -u postgres pg_dump -Fc dijital_kart_db > "$DIR/db_$STAMP.dump"
 tar -czf "$DIR/uploads_$STAMP.tar.gz" -C "$APP/apps/api" uploads
 
 find "$DIR" -type f -mtime +14 -delete
