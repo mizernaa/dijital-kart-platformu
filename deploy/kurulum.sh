@@ -178,13 +178,17 @@ const bcrypt=require('bcrypt'); const { PrismaClient }=require('@prisma/client')
 " )
 
 # --- 11) PM2 ---
-log "Uygulamalar başlatılıyor (PM2)"
-pm2 startOrReload deploy/ecosystem.config.cjs
-pm2 save
-pm2 startup systemd -u root --hp /root >/dev/null 2>&1 || true
+log "Uygulamalar başlatılıyor (PM2, qkart kullanıcısı — root değil)"
+id qkart >/dev/null 2>&1 || useradd --system --create-home --home-dir /home/qkart --shell /bin/bash qkart
+chown -R qkart:qkart "$APP_DIR"
+chmod 600 .env apps/api/.env packages/database/.env apps/web/.env.local apps/public-site/.env.local 2>/dev/null || true
+sudo -u qkart -H bash -c "cd $APP_DIR && pm2 startOrReload deploy/ecosystem.config.cjs && pm2 save"
+pm2 startup systemd -u qkart --hp /home/qkart >/dev/null 2>&1 || true
 
 # --- 12) Nginx ---
 log "Nginx"
+cp deploy/nginx-guvenlik.conf /etc/nginx/snippets/qansvizit-guvenlik.conf
+sed -i 's/^\s*# server_tokens off;/\tserver_tokens off;/' /etc/nginx/nginx.conf
 cp deploy/nginx-qansvizit.conf /etc/nginx/sites-available/qansvizit.conf
 ln -sf /etc/nginx/sites-available/qansvizit.conf /etc/nginx/sites-enabled/qansvizit.conf
 rm -f /etc/nginx/sites-enabled/default
@@ -193,6 +197,30 @@ nginx -t && systemctl reload nginx
 # --- 13) Güvenlik duvarı ---
 log "UFW (yalnızca 22, 80, 443)"
 ufw allow OpenSSH && ufw allow 'Nginx Full' && ufw --force enable
+
+log "SSH sıkılaştırma + fail2ban"
+# 00- öneki: sshd_config.d'de ilk okunan değer geçerli, cloud-init dosyalarından önce gelsin.
+cat > /etc/ssh/sshd_config.d/00-qansvizit.conf <<'EOF'
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+X11Forwarding no
+MaxAuthTries 3
+LoginGraceTime 30
+EOF
+sshd -t && systemctl reload ssh
+apt-get install -y "${APT_OPTS[@]}" fail2ban
+cat > /etc/fail2ban/jail.d/qansvizit.local <<'EOF'
+[sshd]
+enabled = true
+maxretry = 5
+findtime = 10m
+bantime = 1h
+
+[recidive]
+enabled = true
+EOF
+systemctl enable --now fail2ban && systemctl restart fail2ban
 
 # --- 14) Günlük yedek ---
 log "Günlük yedek cron'u (03:30)"

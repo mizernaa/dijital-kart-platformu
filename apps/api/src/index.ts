@@ -70,8 +70,11 @@ app.use('/p', publicRouter)
 app.use(notFoundHandler)
 app.use(errorHandler)
 
-app.listen(PORT, () => {
-  console.log(`API sunucu çalışıyor: http://localhost:${PORT}`)
+// Production: HOST=127.0.0.1 (yalnızca Nginx erişir). Geliştirmede tüm arayüzler
+// dinlenir (mobil uygulama telefondan LAN IP ile bağlanır).
+const HOST = process.env.HOST || '0.0.0.0'
+app.listen(Number(PORT), HOST, () => {
+  console.log(`API sunucu çalışıyor: http://${HOST}:${PORT}`)
   scheduleWeeklyReport()
 })
 
