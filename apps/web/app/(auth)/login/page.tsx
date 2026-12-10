@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '@/lib/api'
 import { setAuth } from '@/lib/auth'
+import { GoogleButton } from '@/components/GoogleButton'
 
 const schema = z.object({
   username: z.string().min(1, 'Kullanıcı adı gerekli'),
@@ -81,9 +82,11 @@ export default function LoginPage() {
 
         <div className="login-head">
           <h1>{welcome ? 'Hesabın hazır.' : card ? 'Kartını hesabına bağla' : 'Tekrar hoş geldin'}</h1>
-          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap.' : card ? 'Giriş yaptığında kart profiline bağlanacak.' : 'Panelini yönetmek için giriş yap.'}</p>
+          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap; e-postana gelen doğrulama bağlantısına da tıklamayı unutma.' : card ? 'Giriş yaptığında kart profiline bağlanacak.' : 'Panelini yönetmek için giriş yap.'}</p>
           {card && <p className="login-card-code">Kart kodu: <b>{card}</b></p>}
         </div>
+
+        <GoogleButton card={card || undefined} />
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
           <div className="login-field-wrap">

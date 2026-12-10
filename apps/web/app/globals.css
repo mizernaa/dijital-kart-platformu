@@ -140,6 +140,12 @@
   border-radius: 50%; animation: login-spin .7s linear infinite;
 }
 @keyframes login-spin { to { transform: rotate(360deg); } }
+/* Google ile devam et */
+.login-google { display: flex; flex-direction: column; gap: 12px; margin-bottom: 4px; }
+.login-google-btn { min-height: 44px; display: flex; justify-content: center; }
+.login-google-wait { margin: 0; font-size: 13.5px; color: var(--l-steel); text-align: center; }
+.login-or { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; color: var(--l-steel); font-size: 13px; }
+.login-or::before, .login-or::after { content: ""; flex: 1; height: 1px; background: var(--l-line); }
 .login-terms { margin: 2px 0 14px; font-size: 13px; line-height: 1.55; color: var(--l-steel); }
 .login-terms a { color: var(--l-brass-ink); font-weight: 600; text-underline-offset: 2px; }
 .login-terms a:focus-visible { outline: 3px solid var(--l-signal); outline-offset: 2px; border-radius: 3px; }

@@ -5,6 +5,7 @@ export interface AuthUser {
   username: string
   role: 'SUPER_ADMIN' | 'SUPPORT' | 'CUSTOMER'
   passwordChanged: boolean
+  emailVerified?: boolean
 }
 
 export function getAuthUser(): AuthUser | null {

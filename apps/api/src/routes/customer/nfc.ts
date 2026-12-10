@@ -19,6 +19,12 @@ nfcRouter.post('/', async (req, res, next) => {
       throw new AppError(400, body.error.issues[0]?.message || 'Geçersiz sipariş bilgisi.')
     }
 
+    // Sipariş için e-posta doğrulanmış olmalı (bildirim ve teslimat iletişimi bu adresle).
+    const buyer = await prisma.user.findUnique({ where: { id: req.user!.userId }, select: { emailVerifiedAt: true } })
+    if (!buyer?.emailVerifiedAt) {
+      throw new AppError(403, "Sipariş verebilmek için önce e-posta adresini doğrulamalısın. Panelin üstündeki uyarıdan doğrulama bağlantısını yeniden isteyebilirsin.")
+    }
+
     const order = await prisma.nfcOrder.create({
       data: {
         userId: req.user!.userId,

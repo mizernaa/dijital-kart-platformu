@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '@/lib/api'
 import { setAuth } from '@/lib/auth'
+import { GoogleButton } from '@/components/GoogleButton'
 
 const schema = z.object({
   name: z.string().min(1, 'Ad soyad gerekli'),
@@ -63,6 +64,8 @@ export default function RegisterPage() {
             : 'Dijital kartvizitini birkaç dakikada kur.'}</p>
           {card && <p className="login-card-code">Kart kodu: <b>{card}</b></p>}
         </div>
+
+        <GoogleButton card={card || undefined} />
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
           <div className="login-field-wrap">

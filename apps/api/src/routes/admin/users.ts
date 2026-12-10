@@ -104,6 +104,7 @@ usersRouter.post('/', async (req, res, next) => {
         company,
         notes,
         packageId,
+        emailVerifiedAt: new Date(), // yönetici açtı: adres yönetici tarafından girildi
         profile: {
           create: {
             slug: username,

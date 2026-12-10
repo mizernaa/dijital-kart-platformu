@@ -8,9 +8,13 @@ import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../utils/
 import { verifyToken } from '../middleware/auth'
 import { AppError } from '../middleware/errorHandler'
 import { sendEmail, escapeHtml } from '../utils/email'
-import { registerSchema, createSelfServiceUser } from '../utils/selfRegister'
+import { registerSchema, createSelfServiceUser, createGoogleUser, issueSession, findUserIdByEmail } from '../utils/selfRegister'
+import { sendVerificationEmail, consumeVerificationToken } from '../utils/emailVerification'
+import { OAuth2Client } from 'google-auth-library'
 
 export const authRouter = Router()
+
+const googleClient = new OAuth2Client()
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -68,6 +72,7 @@ authRouter.post('/login', loginLimiter, async (req, res, next) => {
           username: user.username,
           role: user.role,
           passwordChanged: user.passwordChanged,
+          emailVerified: !!user.emailVerifiedAt,
         },
       },
     })
@@ -165,6 +170,123 @@ authRouter.post('/register', rateLimit({ windowMs: 60 * 60 * 1000, max: 5 }), as
     if (!body.success) throw new AppError(400, body.error.issues[0].message)
     const data = await createSelfServiceUser(body.data)
     res.status(201).json({ success: true, data })
+  } catch (err) { next(err) }
+})
+
+// POST /auth/google — "Google ile devam et". Tarayıcıdaki Google düğmesinin verdiği
+// kimlik belgesi (ID token) Google'ın anahtarlarıyla doğrulanır; e-posta Google'da
+// doğrulanmış olmalı. Varsa aynı e-postalı hesaba bağlanır, yoksa yeni hesap açılır.
+authRouter.post('/google', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), async (req, res, next) => {
+  try {
+    const clientId = process.env.GOOGLE_CLIENT_ID
+    if (!clientId) throw new AppError(503, 'Google ile giriş şu an kullanılamıyor.')
+
+    const body = z.object({
+      credential: z.string().min(20).max(4096),
+      card: z.string().regex(/^[A-Za-z0-9-]{4,32}$/).optional(),
+    }).safeParse(req.body)
+    if (!body.success) throw new AppError(400, 'Geçersiz Google girişi.')
+
+    let payload
+    try {
+      const ticket = await googleClient.verifyIdToken({ idToken: body.data.credential, audience: clientId })
+      payload = ticket.getPayload()
+    } catch {
+      throw new AppError(401, 'Google doğrulaması başarısız oldu. Lütfen tekrar dene.')
+    }
+    if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+      throw new AppError(401, 'Google hesabının e-postası doğrulanmamış.')
+    }
+    const googleId = payload.sub
+    const email = payload.email.trim()
+
+    // Önce Google kimliğiyle, yoksa e-postayla (büyük/küçük harf duyarsız, joker YOK) eşleştir.
+    let user = await prisma.user.findUnique({ where: { googleId } })
+    if (!user) {
+      const id = await findUserIdByEmail(email)
+      if (id) user = await prisma.user.findUnique({ where: { id } })
+    }
+
+    if (!user) {
+      const name = (payload.name || email.split('@')[0]).slice(0, 100)
+      const data = await createGoogleUser({ email, name, googleId }, body.data.card?.toUpperCase())
+      res.status(201).json({ success: true, data: { ...data, created: true } })
+      return
+    }
+
+    // Yönetici hesapları yalnızca şifreyle girer (Google bağlantısı saldırı yüzeyini büyütmesin).
+    if (user.role !== 'CUSTOMER') {
+      throw new AppError(403, 'Yönetici hesapları Google ile giriş yapamaz. Kullanıcı adı ve şifrenle giriş yap.')
+    }
+    if (user.status === 'PASSIVE' || user.status === 'SUSPENDED') {
+      throw new AppError(403, 'Hesabınız aktif değil. Destek ile iletişime geçin.')
+    }
+    if (user.googleId && user.googleId !== googleId) {
+      throw new AppError(409, 'Bu e-posta başka bir Google hesabına bağlı.')
+    }
+
+    // Doğrulanmamış hesap: şifreyi e-postanın sahibi olduğu kanıtlanmamış biri belirlemiş
+    // olabilir (başkasının adresiyle önceden kayıt). Gerçek sahip Google ile geldiğinde o
+    // şifre ve açık oturumlar geçersiz olur; sahiplik artık Google ile kanıtlandı.
+    const takeover = !user.emailVerifiedAt
+    if (takeover) {
+      await prisma.refreshToken.deleteMany({ where: { userId: user.id } })
+    }
+    const updated = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        googleId,
+        emailVerifiedAt: user.emailVerifiedAt ?? new Date(), // Google e-postayı doğruladı
+        lastLoginAt: new Date(),
+        ...(takeover ? { passwordHash: await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10) } : {}),
+      },
+    })
+    // Google ile giren kişi mevcut şifresini bilmeyebilir; zorunlu şifre değiştirme
+    // ekranına (mevcut şifre ister) düşmesin. Şifre gerekirse "Şifremi unuttum" var.
+    const data = await issueSession(updated, { passwordChanged: true })
+    res.json({ success: true, data: { ...data, created: false } })
+  } catch (err) { next(err) }
+})
+
+// GET /auth/me — panel üst bandı için hesap durumu
+authRouter.get('/me', verifyToken, async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user!.userId },
+      select: { id: true, username: true, email: true, role: true, emailVerifiedAt: true },
+    })
+    if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
+    const { emailVerifiedAt, ...rest } = user
+    res.json({ success: true, data: { ...rest, emailVerified: !!emailVerifiedAt } })
+  } catch (err) { next(err) }
+})
+
+// POST /auth/verify-email — e-postadaki bağlantıyla doğrulama (oturum gerekmez)
+authRouter.post('/verify-email', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), async (req, res, next) => {
+  try {
+    const body = z.object({ token: z.string().min(32).max(128) }).safeParse(req.body)
+    if (!body.success) throw new AppError(400, 'Geçersiz doğrulama bağlantısı.')
+    const ok = await consumeVerificationToken(body.data.token)
+    if (!ok) throw new AppError(400, 'Bağlantı geçersiz ya da süresi dolmuş. Panelden yeni bağlantı isteyebilirsin.')
+    res.json({ success: true, message: 'E-posta adresin doğrulandı.' })
+  } catch (err) { next(err) }
+})
+
+// POST /auth/resend-verification — doğrulama e-postasını yeniden gönder
+authRouter.post('/resend-verification', verifyToken, rateLimit({ windowMs: 60 * 60 * 1000, max: 3 }), async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user!.userId },
+      select: { id: true, email: true, username: true, emailVerifiedAt: true },
+    })
+    if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
+    if (user.emailVerifiedAt) {
+      res.json({ success: true, data: { alreadyVerified: true }, message: 'E-posta adresin zaten doğrulanmış.' })
+      return
+    }
+    const sent = await sendVerificationEmail(user)
+    if (!sent) throw new AppError(503, 'E-posta şu an gönderilemedi. Biraz sonra tekrar dene.')
+    res.json({ success: true, message: `Doğrulama bağlantısı ${user.email} adresine gönderildi.` })
   } catch (err) { next(err) }
 })
 

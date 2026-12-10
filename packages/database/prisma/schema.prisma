@@ -135,6 +135,8 @@ model User {
   role            UserRole      @default(CUSTOMER)
   status          UserStatus    @default(TRIAL)
   passwordChanged Boolean       @default(false)
+  emailVerifiedAt DateTime?
+  googleId        String?       @unique
   phone           String?
   company         String?
   notes           String?
@@ -144,6 +146,7 @@ model User {
   profile           Profile?
   refreshTokens     RefreshToken[]
   passwordResetTokens PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
   nfcOrders         NfcOrder[]
   teamMembersOwned  TeamMember[]     @relation("TeamOwner")
   teamMemberOf      TeamMember[]     @relation("TeamMember")
@@ -170,6 +173,19 @@ model RefreshToken {
 }
 
 model PasswordResetToken {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// E-posta doğrulama bağlantıları (24 saat geçerli, tek kullanımlık)
+model EmailVerificationToken {
   id        String    @id @default(cuid())
   token     String    @unique
   userId    String
