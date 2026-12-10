@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { randomUUID } from 'crypto'
 import { JwtPayload, UserRole } from '@dkp/types'
 
 // Production'da gerçek secret zorunlu — dev fallback ile imzalanan token'lar
@@ -22,7 +23,10 @@ export function signAccessToken(payload: { userId: string; role: UserRole }): st
 }
 
 export function signRefreshToken(payload: { userId: string; role: UserRole }): string {
+  // jwtid: aynı saniyede iki giriş (çift tıklama, iki cihaz) birebir aynı token'ı
+  // üretip RefreshToken.token tekillik kuralına takılmasın (500 hatası veriyordu).
   return jwt.sign(payload, REFRESH_SECRET, {
+    jwtid: randomUUID(),
     expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as any,
   })
 }
