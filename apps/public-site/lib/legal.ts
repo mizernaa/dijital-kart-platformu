@@ -191,7 +191,6 @@ const kullanim: LegalDoc = {
       blocks: [
         { ul: [
           'Üyelik sırasında verdiğiniz bilgilerin doğru ve güncel olması gerekir.',
-          '18 yaşından küçükler hizmeti veli veya vasilerinin onayıyla kullanabilir.',
           'Hesabınızın ve şifrenizin güvenliğinden siz sorumlusunuz. Hesabınızın izinsiz kullanıldığını fark ederseniz bize hemen bildirin.',
           'Bir kişi veya kurum adına hesap açıyorsanız, bunun için yetkili olduğunuzu kabul edersiniz.',
         ] },
@@ -314,12 +313,6 @@ const iade: LegalDoc = {
       ],
     },
     {
-      h: 'İade kargosu',
-      blocks: [
-        'Cayma hakkı kapsamındaki iadelerde kargo bedeli Q-Kart tarafından karşılanır. Kartı, size bildireceğimiz anlaşmalı kargo firması ve iade koduyla göndermeniz yeterlidir.',
-      ],
-    },
-    {
       h: 'Garanti ve ayıplı ürün',
       blocks: [
         'Q-Kart’lar teslim tarihinden itibaren 2 yıl garantilidir. Kartın NFC çipi veya QR kodu çalışmazsa ya da kart kusurlu çıkarsa aşağıdaki seçimlik haklardan birini kullanabilirsiniz:',
@@ -416,7 +409,7 @@ const mesafeli: LegalDoc = {
     {
       h: 'Cayma hakkı',
       blocks: [
-        `Alıcı, kartı teslim aldığı tarihten itibaren 14 gün içinde gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilir. Bu hak, kişiye özel baskılı kartlar dahil tüm siparişlerde geçerlidir. Cayma bildirimi ${C.email} adresine ya da ${C.phone} numaralı telefon/WhatsApp hattına iletilir. Cayma hâlinde bedel, bildirimden itibaren 14 gün içinde aynı ödeme aracına iade edilir; iade kargo bedeli Satıcıya aittir. Ayrıntılar: [İade ve Cayma Hakkı](/iade).`,
+        `Alıcı, kartı teslim aldığı tarihten itibaren 14 gün içinde gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilir. Bu hak, kişiye özel baskılı kartlar dahil tüm siparişlerde geçerlidir. Cayma bildirimi ${C.email} adresine ya da ${C.phone} numaralı telefon/WhatsApp hattına iletilir. Cayma hâlinde bedel, bildirimden itibaren 14 gün içinde aynı ödeme aracına iade edilir. Ayrıntılar: [İade ve Cayma Hakkı](/iade).`,
       ],
     },
     {
@@ -463,7 +456,7 @@ const onBilgi: LegalDoc = {
     {
       h: 'Cayma hakkı',
       blocks: [
-        `Kartı teslim aldığınız tarihten itibaren 14 gün içinde, gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilirsiniz. Bu hak, kişiye özel baskılı kartlar dahil tüm siparişlerde geçerlidir. Cayma bildiriminizi ${C.email} adresine ya da ${C.phone} numaralı telefon/WhatsApp hattına iletmeniz yeterlidir. İade kargo bedeli tarafımızca karşılanır; bedel, bildirimden itibaren 14 gün içinde aynı ödeme aracına iade edilir. Ayrıntılar: [İade ve Cayma Hakkı](/iade).`,
+        `Kartı teslim aldığınız tarihten itibaren 14 gün içinde, gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilirsiniz. Bu hak, kişiye özel baskılı kartlar dahil tüm siparişlerde geçerlidir. Cayma bildiriminizi ${C.email} adresine ya da ${C.phone} numaralı telefon/WhatsApp hattına iletmeniz yeterlidir. Bedel, bildirimden itibaren 14 gün içinde aynı ödeme aracına iade edilir. Ayrıntılar: [İade ve Cayma Hakkı](/iade).`,
       ],
     },
     {

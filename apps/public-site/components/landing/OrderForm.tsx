@@ -128,7 +128,7 @@ export default function OrderForm() {
           <ul className="qx-ticks">
             <li>1-3 iş günü içinde kargoda</li>
             <li>Türkiye geneli ücretsiz kargo</li>
-            <li>14 gün içinde iade hakkı, iade kargosu bizden</li>
+            <li>14 gün içinde iade hakkı</li>
           </ul>
         </div>
 
