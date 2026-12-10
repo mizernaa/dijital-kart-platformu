@@ -6,7 +6,9 @@ EMAIL="${1:-admin@qansvizit.com}"
 
 IP=$(curl -s https://api.ipify.org)
 for d in qansvizit.com www.qansvizit.com panel.qansvizit.com api.qansvizit.com qansvizit.com.tr www.qansvizit.com.tr; do
-  got=$(getent ahostsv4 "$d" | awk '{print $1; exit}')
+  # Sunucunun yerel DNS önbelleği (systemd-resolved) eski IP'yi saatlerce tutabiliyor;
+  # Let's Encrypt'in göreceğine yakın sonuç için herkese açık çözümleyiciye sor.
+  got=$(curl -s "https://dns.google/resolve?name=$d&type=A" | grep -oE '"data":"[0-9.]+"' | head -1 | cut -d'"' -f4)
   if [ "$got" != "$IP" ]; then
     echo "UYARI: $d -> ${got:-çözülemedi} (bu sunucu: $IP). DNS henüz yönlenmemiş; bu alan adı atlanacak."
   else
