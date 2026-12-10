@@ -360,6 +360,7 @@ model NfcOrder {
   trackingNumber String?
   cardModel      String?
   address        String
+  phone          String?
   notes          String?
   // Kart baskı tasarımı (hepsi opsiyonel)
   designLogoUrl   String?

@@ -17,7 +17,6 @@ export const publicRouter = Router()
 publicRouter.use('/card', publicCardsRouter)
 
 // Form spam'ine karşı sıkı limit (genel limiter 200/15dk'dan ayrı)
-const orderLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false })
 const leadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, standardHeaders: true, legacyHeaders: false })
 
 // GET /p/plans — landing page fiyatlandırma planları (public)
@@ -33,63 +32,6 @@ publicRouter.get('/plans', async (req, res, next) => {
       features: (() => { try { return JSON.parse(p.features) } catch { return [] } })(),
     }))
     res.json({ success: true, data: parsed })
-  } catch (err) { next(err) }
-})
-
-// POST /p/order — landing page sipariş formu
-publicRouter.post('/order', orderLimiter, async (req, res, next) => {
-  try {
-    const schema = z.object({
-      name: z.string().min(1).max(100),
-      phone: z.string().min(1).max(20),
-      email: z.string().email(),
-      plan: z.enum(['KLASIK', 'METAL', 'KURUMSAL']),
-      note: z.string().max(500).optional(),
-    })
-    const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, 'Geçersiz form verisi.')
-
-    const order = await prisma.order.create({ data: body.data })
-
-    // Admin'e bildirim oluştur (tüm SUPER_ADMIN ve SUPPORT kullanıcılarına)
-    const admins = await prisma.user.findMany({
-      where: { role: { in: ['SUPER_ADMIN', 'SUPPORT'] } },
-      select: { id: true, email: true },
-    })
-    if (admins.length > 0) {
-      await prisma.notification.createMany({
-        data: admins.map(a => ({
-          userId: a.id,
-          type: 'NEW_ORDER',
-          message: `Yeni sipariş: ${body.data.name} — ${body.data.plan} (${body.data.phone})`,
-        })),
-      })
-
-      // Admin'lere e-posta bildirimi (RESEND ayarlı değilse sessizce atlanır)
-      const adminEmails = admins.map(a => a.email).filter(Boolean) as string[]
-      if (adminEmails.length > 0) {
-        const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000'
-        sendEmail({
-          to: adminEmails,
-          subject: `🛒 Yeni sipariş: ${body.data.name} — ${body.data.plan}`,
-          html: `
-            <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px">
-              <h2 style="color:#1e293b">Yeni sipariş alındı</h2>
-              <table style="width:100%;border-collapse:collapse;margin:16px 0">
-                <tr style="background:#f8fafc"><td style="padding:10px 14px;color:#64748b">Ad Soyad</td><td style="padding:10px 14px;font-weight:600;color:#1e293b">${escapeHtml(body.data.name)}</td></tr>
-                <tr><td style="padding:10px 14px;color:#64748b">Telefon</td><td style="padding:10px 14px;font-weight:600;color:#1e293b">${escapeHtml(body.data.phone)}</td></tr>
-                <tr style="background:#f8fafc"><td style="padding:10px 14px;color:#64748b">E-posta</td><td style="padding:10px 14px;font-weight:600;color:#1e293b">${escapeHtml(body.data.email)}</td></tr>
-                <tr><td style="padding:10px 14px;color:#64748b">Paket</td><td style="padding:10px 14px;font-weight:600;color:#1e293b">${escapeHtml(body.data.plan)}</td></tr>
-                ${body.data.note ? `<tr style="background:#f8fafc"><td style="padding:10px 14px;color:#64748b">Not</td><td style="padding:10px 14px;color:#1e293b;white-space:pre-wrap">${escapeHtml(body.data.note)}</td></tr>` : ''}
-              </table>
-              <a href="${frontendUrl}/admin/orders" style="display:inline-block;padding:12px 24px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-weight:600">Siparişleri Görüntüle</a>
-            </div>
-          `,
-        })
-      }
-    }
-
-    res.status(201).json({ success: true, data: { id: order.id } })
   } catch (err) { next(err) }
 })
 

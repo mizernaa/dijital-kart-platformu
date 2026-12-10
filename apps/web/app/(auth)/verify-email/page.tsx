@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { SITE_URL } from '@/lib/site'
 import { api } from '@/lib/api'
 import { getAuthUser, isLoggedIn } from '@/lib/auth'
 
@@ -37,7 +38,7 @@ export default function VerifyEmailPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <a href="/" className="login-brand">Q-Kart</a>
+        <a href={SITE_URL} className="login-brand">Q-Kart</a>
         <div className="login-head">
           <h1>{state === 'ok' ? 'E-postan doğrulandı.' : state === 'error' ? 'Doğrulanamadı' : 'Doğrulanıyor…'}</h1>
           <p>

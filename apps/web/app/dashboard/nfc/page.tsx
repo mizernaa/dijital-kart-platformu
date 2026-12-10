@@ -11,6 +11,7 @@ interface NfcOrder {
   trackingNumber: string | null
   cardModel: string | null
   address: string
+  phone: string | null
   notes: string | null
   designLogoUrl: string | null
   designFirstName: string | null
@@ -53,6 +54,8 @@ export default function NfcPage() {
   const [orderOpen, setOrderOpen] = useState(false)
   const [model, setModel] = useState('')
   const [address, setAddress] = useState('')
+  const [phone, setPhone] = useState('')
+  const [fromSite, setFromSite] = useState(false)
   const [notes, setNotes] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -82,6 +85,10 @@ export default function NfcPage() {
       api.get('/p/plans').then(r => {
         const list = (r.data?.data || []) as Plan[]
         if (list.length) setPlans(list)
+        // Tanıtım sitesinden ürün seçilerek gelindiyse (?urun=slug) onu seçili getir
+        const urun = new URLSearchParams(window.location.search).get('urun')
+        const picked = (list.length ? list : FALLBACK_PLANS).find(p => p.slug === urun)
+        if (picked) { setModel(picked.displayName); setFromSite(true) }
       }).catch(() => {}),
     ]).finally(() => setLoading(false))
   }, [])
@@ -109,19 +116,20 @@ export default function NfcPage() {
     setError('')
     if (!model) { setError('Lütfen bir kart modeli seçin.'); return }
     if (address.trim().length < 10) { setError('Lütfen tam bir teslimat adresi girin.'); return }
+    if (phone.replace(/D/g, '').length < 10) { setError('Kargo için geçerli bir telefon numarası girin.'); return }
     setSubmitting(true)
     try {
       await api.post('/customer/nfc', {
-        cardModel: model, address: address.trim(), notes: notes.trim() || undefined,
+        cardModel: model, address: address.trim(), phone: phone.trim(), notes: notes.trim() || undefined,
         designLogoUrl: logoUrl || undefined,
         designFirstName: firstName.trim() || undefined,
         designLastName: lastName.trim() || undefined,
         designTitle: title.trim() || undefined,
       })
       setSubmitted(true)
-      setAddress(''); setNotes(''); setModel(''); setLogoUrl('')
+      setAddress(''); setNotes(''); setModel(''); setLogoUrl(''); setFromSite(false)
       await load()
-      setTimeout(() => setSubmitted(false), 4000)
+      setTimeout(() => setSubmitted(false), 8000)
     } catch (e: any) {
       setError(e?.response?.data?.message || 'Sipariş oluşturulamadı, tekrar deneyin.')
     } finally {
@@ -137,7 +145,17 @@ export default function NfcPage() {
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">NFC Kartım</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-6">Siparişlerim</h1>
+
+      {submitted && (
+        <div role="status" className="flex items-center gap-3 p-4 bg-green-50 rounded-xl mb-4">
+          <CheckCircle size={22} className="text-green-500 shrink-0" />
+          <div>
+            <p className="font-semibold text-green-700">Siparişin alındı!</p>
+            <p className="text-sm text-green-600">Onaylandığında sana e-posta göndereceğiz. Durumu buradan takip edebilirsin.</p>
+          </div>
+        </div>
+      )}
 
       {/* Aktif sipariş durumu */}
       {latest && (
@@ -189,7 +207,7 @@ export default function NfcPage() {
                 <img src={`${API_URL}${latest.designLogoUrl}`} alt="Kart logosu" className="w-14 h-14 object-contain rounded-lg border border-gray-100 bg-gray-50 p-1" />
               )}
               <div>
-                <p className="text-xs text-gray-500 font-medium mb-1">Kart Tasarımı</p>
+                <p className="text-xs text-gray-500 font-medium mb-1">Tasarım</p>
                 <p className="text-sm text-gray-800 font-medium">{[latest.designFirstName, latest.designLastName].filter(Boolean).join(' ') || '—'}</p>
                 {latest.designTitle && <p className="text-sm text-gray-500">{latest.designTitle}</p>}
               </div>
@@ -198,7 +216,8 @@ export default function NfcPage() {
 
           <div className="mt-4 pt-4 border-t border-gray-100">
             <p className="text-xs text-gray-500 font-medium mb-1">Teslimat Adresi</p>
-            <p className="text-sm text-gray-700">{latest.address}</p>
+            <p className="text-sm text-gray-700 whitespace-pre-wrap">{latest.address}</p>
+            {latest.phone && <p className="text-sm text-gray-500 mt-1">{latest.phone}</p>}
           </div>
         </div>
       )}
@@ -207,22 +226,17 @@ export default function NfcPage() {
       <div className="card p-6 mb-4">
         {activeInProgress && !orderOpen ? (
           <button onClick={() => setOrderOpen(true)} className="flex items-center gap-2 text-blue-600 font-medium text-sm">
-            <Plus size={16} /> Yeni Kart Siparişi Ver
+            <Plus size={16} /> Yeni Sipariş Ver
           </button>
         ) : (
           <>
-            <h2 className="font-semibold text-gray-900 mb-1">{latest ? 'Yeni Kart Siparişi' : 'NFC Kartını Sipariş Et'}</h2>
-            <p className="text-sm text-gray-500 mb-4">Bir model seç, kartına basılacakları ve teslimat adresini gir; kartın 1-3 iş günü içinde kapında.</p>
+            <h2 className="font-semibold text-gray-900 mb-1">{latest ? 'Yeni Sipariş' : 'Kartını ya da anahtarlığını sipariş et'}</h2>
+            <p className="text-sm text-gray-500 mb-4">Ürünü seç, üzerine basılacakları ve teslimat adresini gir; siparişin 1-3 iş günü içinde kargoda.</p>
+            {fromSite && !submitted && (
+              <p className="text-sm text-blue-700 bg-blue-50 rounded-lg px-3 py-2 mb-4">Seçtiğin ürün hazır. Teslimat bilgilerini girip siparişini tamamla.</p>
+            )}
 
-            {submitted ? (
-              <div className="flex items-center gap-3 p-4 bg-green-50 rounded-xl mb-2">
-                <CheckCircle size={22} className="text-green-500" />
-                <div>
-                  <p className="font-semibold text-green-700">Siparişin alındı! 🎉</p>
-                  <p className="text-sm text-green-600">Ekibimiz en kısa sürede üretime alacak. Durumu buradan takip edebilirsin.</p>
-                </div>
-              </div>
-            ) : (
+            {submitted ? null : (
               <>
                 {/* Kart modelleri */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
@@ -243,7 +257,7 @@ export default function NfcPage() {
 
                 {/* Kart tasarımı — hepsi opsiyonel */}
                 <div className="rounded-xl border border-gray-200 p-4 mb-4">
-                  <p className="text-sm font-semibold text-gray-900">Kartın üzerine ne basılsın?</p>
+                  <p className="text-sm font-semibold text-gray-900">Üzerine ne basılsın?</p>
                   <p className="text-xs text-gray-500 mb-3">Hepsi isteğe bağlı. Boş bıraktıklarını kartta göstermeyiz.</p>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="shrink-0">
@@ -287,7 +301,11 @@ export default function NfcPage() {
                 <div className="space-y-3">
                   <div>
                     <label className="text-xs font-medium text-gray-600 mb-1 block">Teslimat Adresi</label>
-                    <textarea className="input" rows={3} value={address} onChange={e => setAddress(e.target.value)} placeholder="Ad soyad, açık adres, ilçe/il, posta kodu, telefon" />
+                    <textarea className="input" rows={3} value={address} onChange={e => setAddress(e.target.value)} placeholder="Alıcı adı, açık adres, ilçe/il, posta kodu" autoComplete="shipping street-address" />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-gray-600 mb-1 block">Telefon (kargo için)</label>
+                    <input className="input" type="tel" inputMode="tel" autoComplete="tel" maxLength={20} value={phone} onChange={e => setPhone(e.target.value)} placeholder="05XX XXX XX XX" />
                   </div>
                   <div>
                     <label className="text-xs font-medium text-gray-600 mb-1 block">Not (opsiyonel)</label>

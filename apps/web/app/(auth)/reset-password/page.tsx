@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { SITE_URL } from '@/lib/site'
 import { useRouter } from 'next/navigation'
 import { api } from '@/lib/api'
 
@@ -34,7 +35,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <a href="/" className="login-brand">Q-Kart</a>
+        <a href={SITE_URL} className="login-brand">Q-Kart</a>
         <div className="login-head">
           <h1>Yeni şifre belirle</h1>
           <p>Hesabın için güçlü bir şifre seç.</p>

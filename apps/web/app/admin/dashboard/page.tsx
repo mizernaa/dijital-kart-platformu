@@ -79,7 +79,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-4 gap-3 mb-6">
         {[
           { href: '/admin/users/new', label: 'Yeni Müşteri Oluştur', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
-          { href: '/admin/nfc-orders', label: 'NFC Siparişleri Yönet', color: 'bg-teal-600 hover:bg-teal-700 text-white' },
+          { href: '/admin/orders', label: 'Siparişleri Yönet', color: 'bg-teal-600 hover:bg-teal-700 text-white' },
           { href: '/admin/packages', label: 'Paket Limitlerini Düzenle', color: 'bg-purple-600 hover:bg-purple-700 text-white' },
           { href: '/admin/analytics', label: 'Platform Analitiği', color: 'bg-gray-800 hover:bg-gray-900 text-white' },
         ].map(({ href, label, color }) => (

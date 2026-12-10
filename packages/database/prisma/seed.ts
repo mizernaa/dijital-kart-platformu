@@ -144,7 +144,7 @@ async function main() {
   const pricingPlans = [
     {
       slug: 'klasik',
-      displayName: 'Klasik',
+      displayName: 'PVC Kart',
       tagline: 'Bireysel kullanım için zarif PVC NFC kart.',
       price: 399,
       priceLabel: null,
@@ -152,13 +152,13 @@ async function main() {
       period: 'tek seferlik',
       featured: false,
       features: JSON.stringify(['Mat PVC NFC kart', 'Ücretsiz dijital profil', 'Sosyal medya + iletişim', 'Sınırsız güncelleme']),
-      ctaText: "Klasik'i Seç",
+      ctaText: 'PVC Kartı Seç',
       sortOrder: 0,
       isActive: true,
     },
     {
       slug: 'metal',
-      displayName: 'Metal',
+      displayName: 'Metal Kart',
       tagline: 'Lazer kazıma premium metal kart. İz bırak.',
       price: 899,
       priceLabel: null,
@@ -166,7 +166,7 @@ async function main() {
       period: 'tek seferlik',
       featured: true,
       features: JSON.stringify(['Premium metal gövde', 'Lazer kazıma logo + isim', 'CV & portföy yükleme', 'Detaylı analitik paneli', 'Öncelikli destek']),
-      ctaText: "Metal'i Seç",
+      ctaText: 'Metal Kartı Seç',
       sortOrder: 1,
       isActive: true,
     },
@@ -181,8 +181,37 @@ async function main() {
       featured: false,
       features: JSON.stringify(['Toplu kart üretimi', 'Ekip yönetim paneli', 'Marka kimliği şablonu', 'Özel hesap yöneticisi']),
       ctaText: 'Teklif Al',
-      sortOrder: 2,
+      sortOrder: 4,
       isActive: true,
+    },
+    // Fiyatı yönetici girip açana kadar gizli
+    {
+      slug: 'ahsap',
+      displayName: 'Ahşap Kart',
+      tagline: 'Doğal ahşap gövde, lazer kazıma. Sıcak ve akılda kalır.',
+      price: null,
+      priceLabel: null,
+      currency: '₺',
+      period: 'tek seferlik',
+      featured: false,
+      features: JSON.stringify(['Doğal ahşap gövde', 'Lazer kazıma logo + isim', 'Ücretsiz dijital profil', 'Sınırsız güncelleme']),
+      ctaText: 'Ahşap Kartı Seç',
+      sortOrder: 2,
+      isActive: false,
+    },
+    {
+      slug: 'anahtarlik',
+      displayName: 'Logolu Anahtarlık',
+      tagline: 'Logonu taşıyan NFC anahtarlık. Anahtarının yanında hep hazır.',
+      price: null,
+      priceLabel: null,
+      currency: '₺',
+      period: 'tek seferlik',
+      featured: false,
+      features: JSON.stringify(['Logo baskılı NFC anahtarlık', 'Telefona dokundur, profil açılsın', 'Ücretsiz dijital profil', 'Sınırsız güncelleme']),
+      ctaText: 'Anahtarlığı Seç',
+      sortOrder: 3,
+      isActive: false,
     },
   ]
 
@@ -193,7 +222,7 @@ async function main() {
       create: plan,
     })
   }
-  console.log('3 fiyatlandırma planı oluşturuldu.')
+  console.log(`${pricingPlans.length} ürün/fiyat planı oluşturuldu.`)
 
   console.log('\n--- SEED TAMAMLANDI ---')
   if (!PRODUCTION) {

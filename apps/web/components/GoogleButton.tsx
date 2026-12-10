@@ -17,7 +17,8 @@ const SCRIPT_ID = 'google-gsi'
  * belgesi API'de doğrulanır; hesap yoksa açılır, varsa aynı e-postalı hesaba girilir.
  * NEXT_PUBLIC_GOOGLE_CLIENT_ID tanımlı değilse hiçbir şey göstermez.
  */
-export function GoogleButton({ card }: { card?: string }) {
+// next: giriş sonrası gidilecek panel içi yol (yalnızca "/" ile başlayan iç yollar)
+export function GoogleButton({ card, next }: { card?: string; next?: string }) {
   const router = useRouter()
   const box = useRef<HTMLDivElement>(null)
   const [error, setError] = useState('')
@@ -25,6 +26,8 @@ export function GoogleButton({ card }: { card?: string }) {
   // Google geri çağrısı ilk kurulumda bağlanır; en güncel kart koduna ref üzerinden erişilir.
   const cardRef = useRef(card)
   cardRef.current = card
+  const nextRef = useRef(next)
+  nextRef.current = next
 
   useEffect(() => {
     if (!CLIENT_ID) return
@@ -51,7 +54,7 @@ export function GoogleButton({ card }: { card?: string }) {
           }
           return
         }
-        router.replace('/dashboard')
+        router.replace(nextRef.current || '/dashboard')
       } catch (err: unknown) {
         const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
         setError(msg || 'Google ile giriş yapılamadı.')

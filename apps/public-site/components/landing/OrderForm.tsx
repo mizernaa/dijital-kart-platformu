@@ -1,5 +1,6 @@
 'use client'
 import { useState, useCallback, type FormEvent } from 'react'
+import type { Plan } from '@/lib/plans'
 
 const EyeSvg = ({ open }: { open: boolean }) => open ? (
   <svg viewBox="0 0 24 24" fill="none" width="18" height="18"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" strokeWidth="1.8"/><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8"/></svg>
@@ -16,9 +17,12 @@ function generateUsername(email: string): string {
   return `${prefix}${suffix}`
 }
 
-export default function OrderForm() {
+const priceText = (p: Plan) => (p.price != null ? `${p.currency}${p.price}` : p.priceLabel || '')
+
+export default function OrderForm({ plans = [] }: { plans?: Plan[] }) {
+  const defaultPlan = plans.find(p => p.featured)?.slug || plans[0]?.slug || ''
   const [formData, setFormData] = useState({
-    name: '', phone: '', email: '', password: '', plan: 'Metal', note: '',
+    name: '', email: '', password: '', plan: defaultPlan,
   })
   const [accepted, setAccepted] = useState(false)
   const [showPw, setShowPw] = useState(false)
@@ -36,7 +40,6 @@ export default function OrderForm() {
   const validate = () => {
     const e: Record<string, string> = {}
     if (!formData.name.trim()) e.name = 'Ad soyad gerekli'
-    if (!formData.phone.replace(/\D/g, '').match(/^\d{10,}/)) e.phone = 'Geçerli bir telefon numarası girin'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) e.email = 'Geçerli bir e-posta adresi girin'
     if (formData.password.length < 8) e.password = 'Şifre en az 8 karakter olmalı'
     if (!accepted) e.accepted = 'Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylaman gerekiyor'
@@ -51,8 +54,6 @@ export default function OrderForm() {
     setExistingEmail(false)
 
     try {
-      const planMap: Record<string, string> = { Klasik: 'KLASIK', Metal: 'METAL', Kurumsal: 'KURUMSAL' }
-
       // 1. Kullanıcı kaydı oluştur
       const username = generateUsername(formData.email)
       const regRes = await fetch(`${API_URL}/auth/register`, {
@@ -76,25 +77,13 @@ export default function OrderForm() {
         throw new Error(regData.message || 'Kayıt hatası')
       }
 
-      // 2. Sipariş oluştur (public endpoint — auth gerektirmez)
-      await fetch(`${API_URL}/p/order`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          phone: formData.phone,
-          email: formData.email,
-          plan: planMap[formData.plan] || 'METAL',
-          note: formData.note,
-        }),
-      })
-
       setStep('creating')
 
-      // 3. Panel girişine yönlendir (e-posta ön-dolu, belirlenen şifreyle giriş).
+      // 2. Panel girişine yönlendir (e-posta ön-dolu). Giriş sonrası panelde seçilen
+      //    ürünle sipariş sayfası açılır: adres, telefon ve kart tasarımı orada girilir.
       //    Oturum panel origin'inde kurulur; çapraz-origin aktarımı yapılmaz.
       setTimeout(() => {
-        window.location.href = `${DASHBOARD_URL}/login?email=${encodeURIComponent(formData.email)}&welcome=1`
+        window.location.href = `${DASHBOARD_URL}/login?email=${encodeURIComponent(formData.email)}&welcome=1${formData.plan ? `&urun=${encodeURIComponent(formData.plan)}` : ''}`
       }, 1500)
 
     } catch (err: any) {
@@ -110,7 +99,7 @@ export default function OrderForm() {
           <div className="qx-order-done-mark" aria-hidden="true">✓</div>
           <h2 className="qx-h2">Hesabın oluşturuldu.</h2>
           <p className="qx-intro">
-            Siparişin alındı. Panel girişine yönlendiriliyorsun — e-postan ve belirlediğin şifreyle giriş yap.
+            Panel girişine yönlendiriliyorsun. Giriş yap; teslimat adresini ve kartına basılacakları girip siparişini tamamla.
           </p>
           <div style={{ marginTop: 24, width: 40, height: 4, background: 'var(--accent)', borderRadius: 2, margin: '24px auto 0', animation: 'progress-bar 2s linear forwards' }} />
           <style>{`@keyframes progress-bar { from { width: 0 } to { width: 200px } }`}</style>
@@ -124,7 +113,7 @@ export default function OrderForm() {
       <div className="qx-wrap order-grid">
         <div className="order-copy">
           <h2 className="qx-h2">Kartını bugün<br/>sipariş et.</h2>
-          <p className="qx-intro">Formu doldur; hesabın hemen açılır ve kartın hazırlanırken dijital profilini tasarlamaya başlarsın.</p>
+          <p className="qx-intro">Formu doldur; hesabın hemen açılır. Panelde kartına basılacakları seçip siparişini tamamlarsın, kartın hazırlanırken dijital profilini tasarlarsın.</p>
           <ul className="qx-ticks">
             <li>1-3 iş günü içinde kargoda</li>
             <li>Türkiye geneli ücretsiz kargo</li>
@@ -134,25 +123,14 @@ export default function OrderForm() {
 
         <div className="order-card">
           <form id="orderForm" noValidate onSubmit={submit}>
-            <div className="form-row two">
-              <div className="form-row" style={{ margin: 0 }}>
-                <label htmlFor="fName">Ad Soyad</label>
-                <input
-                  className={`field${formData.name ? ' filled' : ''}${errors.name ? ' invalid' : ''}`}
-                  id="fName" type="text" placeholder="Adınız Soyadınız"
-                  value={formData.name}
-                  onChange={(e) => update('name', e.target.value)}
-                />
-              </div>
-              <div className="form-row" style={{ margin: 0 }}>
-                <label htmlFor="fPhone">Telefon</label>
-                <input
-                  className={`field${formData.phone ? ' filled' : ''}${errors.phone ? ' invalid' : ''}`}
-                  id="fPhone" type="tel" placeholder="05XX XXX XX XX"
-                  value={formData.phone}
-                  onChange={(e) => update('phone', e.target.value)}
-                />
-              </div>
+            <div className="form-row">
+              <label htmlFor="fName">Ad Soyad</label>
+              <input
+                className={`field${formData.name ? ' filled' : ''}${errors.name ? ' invalid' : ''}`}
+                id="fName" type="text" placeholder="Adınız Soyadınız" autoComplete="name"
+                value={formData.name}
+                onChange={(e) => update('name', e.target.value)}
+              />
             </div>
 
             <div className="form-row">
@@ -168,7 +146,7 @@ export default function OrderForm() {
             {existingEmail && (
               <div style={{ marginTop: -8, marginBottom: 12, fontSize: 13, color: '#e57373' }}>
                 Bu e-posta ile zaten hesap var.{' '}
-                <a href={`${DASHBOARD_URL}/login`} style={{ color: 'var(--accent)', fontWeight: 600 }}>
+                <a href={`${DASHBOARD_URL}/login?email=${encodeURIComponent(formData.email)}${formData.plan ? `&urun=${encodeURIComponent(formData.plan)}` : ''}`} style={{ color: 'var(--accent)', fontWeight: 600 }}>
                   Giriş yap
                 </a>
               </div>
@@ -202,29 +180,18 @@ export default function OrderForm() {
             </div>
 
             <div className="form-row">
-              <label htmlFor="fPlan">Kart modeli</label>
+              <label htmlFor="fPlan">Ürün</label>
               <select
                 className="field"
                 id="fPlan"
                 value={formData.plan}
                 onChange={(e) => update('plan', e.target.value)}
               >
-                <option value="Klasik">Klasik — ₺399</option>
-                <option value="Metal">Metal — ₺899</option>
-                <option value="Kurumsal">Kurumsal — Teklif al</option>
+                {plans.map(p => (
+                  <option key={p.slug} value={p.slug}>{p.displayName}{priceText(p) ? ` — ${priceText(p)}` : ''}</option>
+                ))}
               </select>
-            </div>
-
-            <div className="form-row">
-              <label htmlFor="fNote">Not (opsiyonel)</label>
-              <textarea
-                className="field"
-                id="fNote"
-                rows={2}
-                placeholder="Kart üzerine yazılmasını istediğin isim, ünvan vb."
-                value={formData.note}
-                onChange={(e) => update('note', e.target.value)}
-              />
+              <p className="order-note" style={{ marginTop: 6, textAlign: 'left' }}>Logo, isim, ünvan ve teslimat adresini bir sonraki adımda panelde gireceksin.</p>
             </div>
 
             <label className={`qx-consent${errors.accepted ? ' invalid' : ''}`}>
@@ -249,12 +216,12 @@ export default function OrderForm() {
 
             <button className={`btn btn-primary btn-lg${loading ? ' loading' : ''}`} type="submit" disabled={loading}>
               <span className="spin" aria-hidden="true"/>
-              <span className="btn-label">{loading ? 'Hesap oluşturuluyor…' : 'Siparişi tamamla ve üye ol'}</span>
+              <span className="btn-label">{loading ? 'Hesap oluşturuluyor…' : 'Üye ol ve siparişe devam et'}</span>
             </button>
 
             <p className="order-note">
-              Sipariş verdiğinde panel hesabın da açılır. Zaten üye misin?{' '}
-              <a href={`${DASHBOARD_URL}/login`} style={{ color: 'var(--accent)' }}>Giriş yap</a>
+              Zaten üye misin?{' '}
+              <a href={`${DASHBOARD_URL}/login${formData.plan ? `?urun=${encodeURIComponent(formData.plan)}` : ''}`} style={{ color: 'var(--accent)' }}>Giriş yap</a> ya da Google ile devam et.
             </p>
           </form>
         </div>

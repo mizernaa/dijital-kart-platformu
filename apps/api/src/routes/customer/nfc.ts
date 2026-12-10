@@ -45,6 +45,7 @@ nfcRouter.post('/', async (req, res, next) => {
     const schema = z.object({
       cardModel: z.string().min(1).max(60),
       address: z.string().min(10, 'Lütfen tam bir teslimat adresi girin.').max(500),
+      phone: z.string().trim().max(20).refine(v => v.replace(/D/g, '').length >= 10, 'Kargo için geçerli bir telefon numarası girin.'),
       notes: z.string().max(500).optional(),
       designLogoUrl: z.string().regex(DESIGN_LOGO_RE, 'Logo geçersiz, tekrar yükle.').optional().nullable(),
       designFirstName: optText(60),
@@ -67,6 +68,7 @@ nfcRouter.post('/', async (req, res, next) => {
         userId: req.user!.userId,
         cardModel: body.data.cardModel,
         address: body.data.address,
+        phone: body.data.phone,
         notes: body.data.notes || null,
         designLogoUrl: body.data.designLogoUrl || null,
         designFirstName: body.data.designFirstName,
@@ -109,7 +111,7 @@ nfcRouter.post('/', async (req, res, next) => {
         `<tr><td style="padding:4px 12px 4px 0;color:#666">${label}</td><td style="padding:4px 0"><strong>${value ? escapeHtml(value) : '—'}</strong></td></tr>`
       sendEmail({
         to: recipients,
-        subject: `Yeni kart siparişi: ${body.data.cardModel} — ${me?.username || ''}`,
+        subject: `Yeni sipariş: ${body.data.cardModel} — ${me?.username || ''}`,
         html: `<p><strong>${escapeHtml(me?.username)}</strong> (${escapeHtml(me?.email)}) yeni bir NFC kart siparişi verdi.</p>
                <table style="border-collapse:collapse;font-size:14px">
                  ${row('Model', body.data.cardModel)}
@@ -118,9 +120,10 @@ nfcRouter.post('/', async (req, res, next) => {
                  ${row('Ünvan', order.designTitle)}
                  ${row('Logo', order.designLogoUrl ? 'Ekte' : null)}
                  ${row('Teslimat adresi', body.data.address)}
+                 ${row('Telefon', body.data.phone)}
                  ${body.data.notes ? row('Not', body.data.notes) : ''}
                </table>
-               <p><a href="${frontendUrl}/admin/nfc-orders">Siparişi panelde aç</a></p>`,
+               <p><a href="${frontendUrl}/admin/orders">Siparişi panelde aç</a></p>`,
         attachments,
       })
     }

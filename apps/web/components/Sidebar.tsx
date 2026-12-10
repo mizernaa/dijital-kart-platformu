@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import {
   Users, Package, LayoutDashboard, UserCircle,
   QrCode, BarChart2, LogOut, Settings, CreditCard,
-  MessageSquare, Wifi, TrendingUp, Globe, ShoppingBag, Menu, X, Tag, Sparkles, Share2,
+  MessageSquare, TrendingUp, Globe, ShoppingBag, Menu, X, Tag, Sparkles, Share2,
 } from 'lucide-react'
 import { clearAuth, getAuthUser } from '@/lib/auth'
 import { api } from '@/lib/api'
@@ -24,7 +24,6 @@ const adminNav: NavItem[] = [
   { href: '/admin/users', label: 'Müşteriler', icon: <Users size={18} /> },
   { href: '/admin/packages', label: 'Paketler', icon: <Package size={18} /> },
   { href: '/admin/orders', label: 'Siparişler', icon: <ShoppingBag size={18} /> },
-  { href: '/admin/nfc-orders', label: 'NFC Siparişler', icon: <Wifi size={18} /> },
   { href: '/admin/cards', label: 'Kartlar', icon: <CreditCard size={18} /> },
   { href: '/admin/pricing', label: 'Fiyatlar', icon: <Tag size={18} /> },
   { href: '/admin/analytics', label: 'Analitik', icon: <TrendingUp size={18} /> },
@@ -63,7 +62,7 @@ export function Sidebar() {
     { href: '/dashboard/share', label: 'Paylaş', icon: <Share2 size={18} /> },
     { href: '/dashboard/analytics', label: 'Analitik', icon: <BarChart2 size={18} /> },
     { href: '/dashboard/leads', label: 'Mesajlar', icon: <MessageSquare size={18} />, badge: unreadLeads },
-    { href: '/dashboard/nfc', label: 'NFC Sipariş', icon: <Wifi size={18} /> },
+    { href: '/dashboard/nfc', label: 'Siparişlerim', icon: <ShoppingBag size={18} /> },
     { href: '/dashboard/custom-domain', label: 'Özel Domain', icon: <Globe size={18} /> },
     { href: '/dashboard/package', label: 'Paketim', icon: <CreditCard size={18} /> },
     { href: '/dashboard/team', label: 'Ekip', icon: <Users size={18} /> },

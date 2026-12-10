@@ -41,10 +41,9 @@ nfcOrdersRouter.get('/', async (req, res, next) => {
     const page = Math.max(1, parseInt(req.query.page as string) || 1)
     const limit = 20
     const skip = (page - 1) * limit
-    const status = req.query.status as string | undefined
+    const status = z.enum(['PENDING', 'PRODUCTION', 'SHIPPED', 'DELIVERED', 'CANCELLED']).safeParse(req.query.status)
 
-    const where: any = {}
-    if (status) where.status = status
+    const where = status.success ? { status: status.data } : {}
 
     const [orders, total] = await Promise.all([
       prisma.nfcOrder.findMany({
@@ -62,36 +61,6 @@ nfcOrdersRouter.get('/', async (req, res, next) => {
       data: orders,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     })
-  } catch (err) {
-    next(err)
-  }
-})
-
-// POST /admin/nfc-orders — yeni sipariş oluştur
-nfcOrdersRouter.post('/', async (req, res, next) => {
-  try {
-    const schema = z.object({
-      userId: z.string().min(1),
-      address: z.string().min(1).max(500),
-      notes: z.string().max(1000).optional(),
-    })
-
-    const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, 'Geçersiz veri.', body.error.issues)
-
-    const user = await prisma.user.findUnique({ where: { id: body.data.userId } })
-    if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
-
-    const order = await prisma.nfcOrder.create({
-      data: {
-        userId: body.data.userId,
-        address: body.data.address,
-        notes: body.data.notes,
-      },
-      include: { user: { select: { id: true, username: true, email: true } } },
-    })
-
-    res.status(201).json({ success: true, data: order })
   } catch (err) {
     next(err)
   }
@@ -125,6 +94,18 @@ nfcOrdersRouter.put('/:id', async (req, res, next) => {
     }
 
     res.json({ success: true, data: updated, customerNotified })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// DELETE /admin/nfc-orders/:id — siparişi kalıcı sil (deneme/yanlış kayıtlar için)
+nfcOrdersRouter.delete('/:id', async (req, res, next) => {
+  try {
+    const order = await prisma.nfcOrder.findUnique({ where: { id: req.params.id } })
+    if (!order) throw new AppError(404, 'Sipariş bulunamadı.')
+    await prisma.nfcOrder.delete({ where: { id: req.params.id } })
+    res.json({ success: true })
   } catch (err) {
     next(err)
   }

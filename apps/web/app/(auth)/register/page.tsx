@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { SITE_URL } from '@/lib/site'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -55,7 +56,7 @@ export default function RegisterPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <a href="/" className="login-brand">Q-Kart</a>
+        <a href={SITE_URL} className="login-brand">Q-Kart</a>
 
         <div className="login-head">
           <h1>{card ? 'Kartını etkinleştir' : 'Hesap oluştur'}</h1>

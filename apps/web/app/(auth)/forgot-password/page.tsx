@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { SITE_URL } from '@/lib/site'
 import { api } from '@/lib/api'
 
 export default function ForgotPasswordPage() {
@@ -22,7 +23,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <a href="/" className="login-brand">Q-Kart</a>
+        <a href={SITE_URL} className="login-brand">Q-Kart</a>
         <div className="login-head">
           <h1>Şifreni mi unuttun?</h1>
           <p>E-postanı gir, sıfırlama bağlantısı gönderelim.</p>

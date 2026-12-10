@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { SITE_URL } from '@/lib/site'
 import { useRouter } from 'next/navigation'
 import Cookies from 'js-cookie'
 import { api } from '@/lib/api'
@@ -60,7 +61,7 @@ export default function ChangePasswordPage() {
   return (
     <div className="login-page">
       <div className="login-card">
-        <a href="/" className="login-brand">Q-Kart</a>
+        <a href={SITE_URL} className="login-brand">Q-Kart</a>
         <div className="login-head">
           <h1>Şifreni belirle</h1>
           <p>Sana verilen geçici şifreyi, yalnızca senin bildiğin bir şifreyle değiştir.</p>

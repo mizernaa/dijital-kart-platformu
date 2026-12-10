@@ -25,7 +25,7 @@ interface PlanLike { displayName: string; price: number | null; priceLabel: stri
 export function faqsWithPlans(plans: PlanLike[]): Faq[] {
   const priced = plans.filter(p => p.price != null)
   if (!priced.length) return FAQS
-  const list = priced.map(p => `${p.displayName} kart ${p.price} TL`).join(', ')
+  const list = priced.map(p => `${p.displayName} ${p.price} TL`).join(", ")
   const quoted = plans.filter(p => p.price == null).map(p => p.displayName)
   const a = `${list}; fiyatlar tek seferlik ücrettir ve KDV dahildir.`
     + (quoted.length ? ` ${quoted.join(', ')} pakette fiyat, kart adedine göre teklifle belirlenir.` : '')

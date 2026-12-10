@@ -27,7 +27,9 @@ export default function Pricing({ initialPlans = [] }: { initialPlans?: Plan[] }
   const selectPlan = (slug: string) => {
     const select = document.querySelector('#fPlan') as HTMLSelectElement | null
     if (select) {
-      select.value = slug.charAt(0).toUpperCase() + slug.slice(1)
+      // React kontrollü <select>: değeri yerel setter ile yazıp change olayı gönder
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+      setter?.call(select, slug)
       select.dispatchEvent(new Event('change', { bubbles: true }))
     }
     document.querySelector('#siparis')?.scrollIntoView({ behavior: 'smooth' })
@@ -45,9 +47,14 @@ export default function Pricing({ initialPlans = [] }: { initialPlans?: Plan[] }
         <div className="qx-plans">
           {plans.map(plan => (
             <article className={`qx-plan${plan.featured ? ' is-featured' : ''}`} key={plan.id}>
-              <div className="qx-plan-img">
-                <img src={IMG[plan.slug] || IMG.klasik} alt={`${plan.displayName} kart`} loading="lazy" />
-              </div>
+              {IMG[plan.slug] ? (
+                <div className="qx-plan-img">
+                  <img src={IMG[plan.slug]} alt={plan.displayName} loading="lazy" />
+                </div>
+              ) : (
+                // Görseli henüz olmayan ürün: kart hizası bozulmasın diye aynı oranda sade alan
+                <div className="qx-plan-img is-empty" aria-hidden="true"><span>{plan.displayName}</span></div>
+              )}
               <div className="qx-plan-body">
                 <div className="qx-plan-top">
                   <h3>{plan.displayName}</h3>

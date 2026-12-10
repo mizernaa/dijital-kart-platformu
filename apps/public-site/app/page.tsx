@@ -44,7 +44,7 @@ function jsonLd(plans: Plan[]) {
   const products = plans.filter(p => p.price != null).map(p => ({
     '@type': 'Product',
     '@id': `${SITE}/#urun-${p.slug}`,
-    name: `Q-Kart ${p.displayName} NFC Dijital Kartvizit`,
+    name: `Q-Kart ${p.displayName}`,
     description: `${p.tagline} ${p.features.join(', ')}.`,
     image: `${SITE}/assets/${PLAN_IMG[p.slug] || 'og-image.jpg'}`,
     brand: { '@type': 'Brand', name: 'Q-Kart' },
@@ -120,7 +120,7 @@ export default async function LandingPage() {
         <Pricing initialPlans={plans} />
         <AppSoon />
         <Faq items={faqsWithPlans(plans)} />
-        <OrderForm />
+        <OrderForm plans={plans} />
       </main>
       <Footer />
       <WhatsAppButton />

@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import { SITE_URL } from '@/lib/site'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -22,6 +23,9 @@ export default function LoginPage() {
   const [welcome, setWelcome] = useState(false)
   // Ön tanımlı karttan gelindiyse (/login?card=KOD) girişten sonra kart bu hesaba bağlanır
   const [card, setCard] = useState('')
+  // Tanıtım sitesinden ürün seçilerek gelindiyse (/login?urun=metal) giriş sonrası sipariş sayfası
+  const [urun, setUrun] = useState('')
+  const orderPath = urun ? `/dashboard/nfc?urun=${encodeURIComponent(urun)}` : ''
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -35,6 +39,8 @@ export default function LoginPage() {
     if (p.get('welcome') === '1') setWelcome(true)
     const c = p.get('card')
     if (c && /^[A-Za-z0-9-]{4,32}$/.test(c)) setCard(c.toUpperCase())
+    const u = p.get('urun')
+    if (u && /^[a-z0-9-]{2,40}$/.test(u)) setUrun(u)
   }, [setValue])
 
   const onSubmit = async (data: FormData) => {
@@ -62,7 +68,7 @@ export default function LoginPage() {
           }
           return
         }
-        router.replace('/dashboard')
+        router.replace(orderPath || '/dashboard')
       } else {
         router.replace('/admin/dashboard')
       }
@@ -78,15 +84,15 @@ export default function LoginPage() {
     <div className="login-page">
 
       <div className="login-card">
-        <a href="/" className="login-brand">Q-Kart</a>
+        <a href={SITE_URL} className="login-brand">Q-Kart</a>
 
         <div className="login-head">
           <h1>{welcome ? 'Hesabın hazır.' : card ? 'Kartını hesabına bağla' : 'Tekrar hoş geldin'}</h1>
-          <p>{welcome ? 'Siparişin alındı. Belirlediğin şifreyle giriş yap; e-postana gelen doğrulama bağlantısına da tıklamayı unutma.' : card ? 'Giriş yaptığında kart profiline bağlanacak.' : 'Panelini yönetmek için giriş yap.'}</p>
+          <p>{welcome ? 'Belirlediğin şifreyle giriş yap, ardından siparişini tamamla. Sipariş için e-postana gelen doğrulama bağlantısına tıklaman gerekiyor.' : card ? 'Giriş yaptığında kart profiline bağlanacak.' : 'Panelini yönetmek için giriş yap.'}</p>
           {card && <p className="login-card-code">Kart kodu: <b>{card}</b></p>}
         </div>
 
-        <GoogleButton card={card || undefined} />
+        <GoogleButton card={card || undefined} next={orderPath || undefined} />
 
         <form onSubmit={handleSubmit(onSubmit)} className="login-form" noValidate>
           <div className="login-field-wrap">
@@ -132,7 +138,7 @@ export default function LoginPage() {
           Hesabın yok mu? <a href={card ? `/register?card=${card}` : "/register"}>Kayıt ol</a>
         </p>
         <p className="login-back login-home">
-          <a href="/">Ana sayfaya dön</a>
+          <a href={SITE_URL}>Ana sayfaya dön</a>
         </p>
       </div>
     </div>
