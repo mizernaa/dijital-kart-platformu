@@ -1,4 +1,5 @@
 import 'dotenv/config'
+import './instrument' // Sentry: express'ten önce yüklenmeli
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'

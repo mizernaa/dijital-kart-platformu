@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express'
 import { MulterError } from 'multer'
+import { Sentry, sentryEnabled } from '../instrument'
 
 export class AppError extends Error {
   constructor(
@@ -26,7 +27,7 @@ export function notFoundHandler(_req: Request, res: Response): void {
 
 export function errorHandler(
   err: Error,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -56,6 +57,8 @@ export function errorHandler(
     return
   }
 
+  // Yalnızca beklenmeyen hatalar Sentry'ye gider (kullanıcı hataları yukarıda döndü).
+  if (sentryEnabled) Sentry.captureException(err, { tags: { route: `${req.method} ${req.route?.path ?? req.path}` } })
   console.error(err)
   send(res, 500, 'Sunucu hatası oluştu.')
 }

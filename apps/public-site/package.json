@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@dkp/types": "*",
+    "@sentry/nextjs": "^11.26.0",
     "clsx": "^2.1.0",
     "framer-motion": "^12.40.0",
     "lucide-react": "^0.577.0",
