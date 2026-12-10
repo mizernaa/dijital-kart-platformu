@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { Wifi, Package, Truck, CheckCircle, XCircle, Clock, ChevronDown, Check, Plus } from 'lucide-react'
+import { Package, Truck, CheckCircle, XCircle, Clock, ChevronDown, Check, Plus, ImagePlus, Trash2 } from 'lucide-react'
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
 interface NfcOrder {
   id: string
@@ -10,6 +12,10 @@ interface NfcOrder {
   cardModel: string | null
   address: string
   notes: string | null
+  designLogoUrl: string | null
+  designFirstName: string | null
+  designLastName: string | null
+  designTitle: string | null
   createdAt: string
   updatedAt: string
 }
@@ -48,6 +54,11 @@ export default function NfcPage() {
   const [model, setModel] = useState('')
   const [address, setAddress] = useState('')
   const [notes, setNotes] = useState('')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [title, setTitle] = useState('')
+  const [logoUrl, setLogoUrl] = useState('')
+  const [logoUploading, setLogoUploading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
@@ -60,6 +71,14 @@ export default function NfcPage() {
   useEffect(() => {
     Promise.all([
       load(),
+      // Kart tasarımını profildeki isim/ünvanla önceden doldur (değiştirilebilir).
+      api.get('/customer/profile').then(r => {
+        const p = r.data?.data
+        const full = String(p?.displayName || '').trim()
+        const i = full.lastIndexOf(' ')
+        if (full) { setFirstName(i > 0 ? full.slice(0, i) : full); setLastName(i > 0 ? full.slice(i + 1) : '') }
+        if (p?.title) setTitle(p.title)
+      }).catch(() => {}),
       api.get('/p/plans').then(r => {
         const list = (r.data?.data || []) as Plan[]
         if (list.length) setPlans(list)
@@ -71,15 +90,36 @@ export default function NfcPage() {
   // Aktif sipariş yoksa sipariş formunu varsayılan açık göster
   useEffect(() => { if (!loading) setOrderOpen(!activeInProgress) }, [loading, activeInProgress])
 
+  const uploadLogo = async (file: File) => {
+    setError('')
+    if (file.size > 10 * 1024 * 1024) { setError('Logo en fazla 10 MB olabilir.'); return }
+    setLogoUploading(true)
+    try {
+      const form = new FormData(); form.append('logo', file)
+      const res = await api.post('/customer/nfc/logo', form, { headers: { 'Content-Type': 'multipart/form-data' } })
+      setLogoUrl(res.data.data.url)
+    } catch (e: any) {
+      setError(e?.response?.data?.message || 'Logo yüklenemedi, tekrar dene.')
+    } finally {
+      setLogoUploading(false)
+    }
+  }
+
   const submitOrder = async () => {
     setError('')
     if (!model) { setError('Lütfen bir kart modeli seçin.'); return }
     if (address.trim().length < 10) { setError('Lütfen tam bir teslimat adresi girin.'); return }
     setSubmitting(true)
     try {
-      await api.post('/customer/nfc', { cardModel: model, address: address.trim(), notes: notes.trim() || undefined })
+      await api.post('/customer/nfc', {
+        cardModel: model, address: address.trim(), notes: notes.trim() || undefined,
+        designLogoUrl: logoUrl || undefined,
+        designFirstName: firstName.trim() || undefined,
+        designLastName: lastName.trim() || undefined,
+        designTitle: title.trim() || undefined,
+      })
       setSubmitted(true)
-      setAddress(''); setNotes(''); setModel('')
+      setAddress(''); setNotes(''); setModel(''); setLogoUrl('')
       await load()
       setTimeout(() => setSubmitted(false), 4000)
     } catch (e: any) {
@@ -142,6 +182,20 @@ export default function NfcPage() {
             </>
           )}
 
+          {(latest.designLogoUrl || latest.designFirstName || latest.designLastName || latest.designTitle) && (
+            <div className="mt-4 pt-4 border-t border-gray-100 flex items-center gap-4">
+              {latest.designLogoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`${API_URL}${latest.designLogoUrl}`} alt="Kart logosu" className="w-14 h-14 object-contain rounded-lg border border-gray-100 bg-gray-50 p-1" />
+              )}
+              <div>
+                <p className="text-xs text-gray-500 font-medium mb-1">Kart Tasarımı</p>
+                <p className="text-sm text-gray-800 font-medium">{[latest.designFirstName, latest.designLastName].filter(Boolean).join(' ') || '—'}</p>
+                {latest.designTitle && <p className="text-sm text-gray-500">{latest.designTitle}</p>}
+              </div>
+            </div>
+          )}
+
           <div className="mt-4 pt-4 border-t border-gray-100">
             <p className="text-xs text-gray-500 font-medium mb-1">Teslimat Adresi</p>
             <p className="text-sm text-gray-700">{latest.address}</p>
@@ -158,7 +212,7 @@ export default function NfcPage() {
         ) : (
           <>
             <h2 className="font-semibold text-gray-900 mb-1">{latest ? 'Yeni Kart Siparişi' : 'NFC Kartını Sipariş Et'}</h2>
-            <p className="text-sm text-gray-500 mb-4">Bir model seç, teslimat adresini gir; kartın 1-3 iş günü içinde kapında.</p>
+            <p className="text-sm text-gray-500 mb-4">Bir model seç, kartına basılacakları ve teslimat adresini gir; kartın 1-3 iş günü içinde kapında.</p>
 
             {submitted ? (
               <div className="flex items-center gap-3 p-4 bg-green-50 rounded-xl mb-2">
@@ -187,6 +241,49 @@ export default function NfcPage() {
                   })}
                 </div>
 
+                {/* Kart tasarımı — hepsi opsiyonel */}
+                <div className="rounded-xl border border-gray-200 p-4 mb-4">
+                  <p className="text-sm font-semibold text-gray-900">Kartın üzerine ne basılsın?</p>
+                  <p className="text-xs text-gray-500 mb-3">Hepsi isteğe bağlı. Boş bıraktıklarını kartta göstermeyiz.</p>
+                  <div className="flex flex-col sm:flex-row gap-4">
+                    <div className="shrink-0">
+                      <label className="text-xs font-medium text-gray-600 mb-1 block">Logo</label>
+                      {logoUrl ? (
+                        <div className="relative w-24 h-24 rounded-xl border border-gray-200 bg-gray-50 p-2">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={`${API_URL}${logoUrl}`} alt="Yüklenen logo" className="w-full h-full object-contain" />
+                          <button type="button" onClick={() => setLogoUrl('')} aria-label="Logoyu kaldır"
+                            className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white border border-gray-200 shadow flex items-center justify-center text-gray-500 hover:text-red-500">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <label className={`w-24 h-24 rounded-xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-1 text-gray-400 text-xs cursor-pointer hover:border-blue-400 hover:text-blue-500 focus-within:ring-2 focus-within:ring-blue-300 ${logoUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                          <ImagePlus size={20} />
+                          {logoUploading ? 'Yükleniyor…' : 'Logo ekle'}
+                          <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only"
+                            onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadLogo(f) }} />
+                        </label>
+                      )}
+                      <p className="text-[11px] text-gray-400 mt-1 max-w-[96px] leading-tight">Şeffaf PNG en iyi sonucu verir.</p>
+                    </div>
+                    <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 content-start">
+                      <div>
+                        <label className="text-xs font-medium text-gray-600 mb-1 block">Ad</label>
+                        <input className="input" value={firstName} maxLength={60} onChange={e => setFirstName(e.target.value)} placeholder="Ayşe" />
+                      </div>
+                      <div>
+                        <label className="text-xs font-medium text-gray-600 mb-1 block">Soyad</label>
+                        <input className="input" value={lastName} maxLength={60} onChange={e => setLastName(e.target.value)} placeholder="Yılmaz" />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="text-xs font-medium text-gray-600 mb-1 block">Ünvan</label>
+                        <input className="input" value={title} maxLength={80} onChange={e => setTitle(e.target.value)} placeholder="Satış Müdürü" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="space-y-3">
                   <div>
                     <label className="text-xs font-medium text-gray-600 mb-1 block">Teslimat Adresi</label>
@@ -194,7 +291,7 @@ export default function NfcPage() {
                   </div>
                   <div>
                     <label className="text-xs font-medium text-gray-600 mb-1 block">Not (opsiyonel)</label>
-                    <input className="input" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Kart üzerine yazılacak isim/ünvan vb." />
+                    <input className="input" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Eklemek istediğin bir şey varsa yaz" />
                   </div>
                   {error && <p className="text-sm text-red-500">{error}</p>}
                   <div className="flex items-center gap-3">

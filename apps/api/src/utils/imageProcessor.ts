@@ -7,9 +7,11 @@ const UPLOAD_DIR = path.join(process.cwd(), 'uploads')
 
 // Yükleme tipine göre maksimum ebatlar. Görseller WebP'e çevrilip
 // orantı korunarak küçültülür (büyütme yapılmaz, fit: inside).
-export type ImagePreset = 'avatar' | 'logo' | 'general'
+export type ImagePreset = 'avatar' | 'logo' | 'general' | 'print'
 
 const PRESETS: Record<ImagePreset, { maxWidth: number; maxHeight: number; quality: number }> = {
+  // Kart baskısı için logo: yüksek çözünürlük, kayıpsız PNG (şeffaflık korunur).
+  print: { maxWidth: 3000, maxHeight: 3000, quality: 100 },
   // Avatar ve logo profil üzerinde küçük gösterilir; 512px fazlasıyla yeter.
   avatar: { maxWidth: 512, maxHeight: 512, quality: 82 },
   logo: { maxWidth: 512, maxHeight: 512, quality: 82 },
@@ -28,9 +30,10 @@ export async function processAndSaveImage(
   preset: ImagePreset
 ): Promise<string> {
   const { maxWidth, maxHeight, quality } = PRESETS[preset]
-  const isAnimated = mimetype === 'image/gif'
+  const isPrint = preset === 'print'
+  const isAnimated = mimetype === 'image/gif' && !isPrint
 
-  const pipeline = sharp(buffer, { animated: isAnimated })
+  const resized = sharp(buffer, { animated: isAnimated })
     .rotate() // EXIF yönelimini uygula, sonra metadata sıfırlanır
     .resize({
       width: maxWidth,
@@ -38,7 +41,7 @@ export async function processAndSaveImage(
       fit: 'inside',
       withoutEnlargement: true,
     })
-    .webp({ quality })
+  const pipeline = isPrint ? resized.png({ compressionLevel: 9 }) : resized.webp({ quality })
 
   let outputBuffer: Buffer
   try {
@@ -48,7 +51,7 @@ export async function processAndSaveImage(
     throw new AppError(400, 'Görsel okunamadı. Dosya bozuk olabilir; başka bir görsel dene.')
   }
 
-  const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.webp`
+  const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${isPrint ? 'png' : 'webp'}`
   await fs.mkdir(UPLOAD_DIR, { recursive: true })
   await fs.writeFile(path.join(UPLOAD_DIR, filename), outputBuffer)
 

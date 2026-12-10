@@ -1,7 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { api } from '@/lib/api'
-import { Plus, Truck, X } from 'lucide-react'
+import { Plus, Truck, X, Download } from 'lucide-react'
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
 interface NfcOrder {
   id: string
@@ -10,6 +12,10 @@ interface NfcOrder {
   cardModel: string | null
   address: string
   notes: string | null
+  designLogoUrl: string | null
+  designFirstName: string | null
+  designLastName: string | null
+  designTitle: string | null
   createdAt: string
   user: { id: string; username: string; email: string }
 }
@@ -41,6 +47,8 @@ export default function AdminNfcOrdersPage() {
   const [saving, setSaving] = useState(false)
   const [editId, setEditId] = useState<string | null>(null)
   const [editForm, setEditForm] = useState({ status: '', trackingNumber: '', notes: '' })
+  const [editOrder, setEditOrder] = useState<NfcOrder | null>(null)
+  const [toast, setToast] = useState('')
 
   const fetchOrders = (p = 1, st = statusFilter) => {
     setLoading(true)
@@ -65,17 +73,21 @@ export default function AdminNfcOrdersPage() {
 
   const openEdit = (order: NfcOrder) => {
     setEditId(order.id)
+    setEditOrder(order)
     setEditForm({ status: order.status, trackingNumber: order.trackingNumber || '', notes: order.notes || '' })
   }
 
   const saveEdit = async () => {
     if (!editId) return
     setSaving(true)
-    await api.put(`/admin/nfc-orders/${editId}`, {
+    const res = await api.put(`/admin/nfc-orders/${editId}`, {
       status: editForm.status || undefined,
       trackingNumber: editForm.trackingNumber || null,
       notes: editForm.notes || null,
     })
+    if (res.data.customerNotified === true) setToast('Sipariş onaylandı, müşteriye e-posta gönderildi.')
+    else if (res.data.customerNotified === false) setToast('Sipariş onaylandı ama müşteriye e-posta gönderilemedi.')
+    if (res.data.customerNotified !== undefined) setTimeout(() => setToast(''), 5000)
     setEditId(null)
     fetchOrders(page)
     setSaving(false)
@@ -129,6 +141,18 @@ export default function AdminNfcOrdersPage() {
                     <td className="px-4 py-3">
                       <p className="text-sm font-medium text-gray-900">{order.user.username}{order.cardModel ? <span className="ml-2 text-xs font-semibold text-blue-600">{order.cardModel}</span> : null}</p>
                       <p className="text-xs text-gray-400">{order.user.email}</p>
+                      {(order.designLogoUrl || order.designFirstName || order.designLastName || order.designTitle) && (
+                        <div className="flex items-center gap-2 mt-1.5">
+                          {order.designLogoUrl && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={`${API_URL}${order.designLogoUrl}`} alt="" className="w-7 h-7 object-contain rounded border border-gray-100 bg-gray-50" />
+                          )}
+                          <span className="text-xs text-gray-600">
+                            {[order.designFirstName, order.designLastName].filter(Boolean).join(' ')}
+                            {order.designTitle ? <span className="text-gray-400"> · {order.designTitle}</span> : null}
+                          </span>
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-semibold ${STATUS_COLORS[order.status]}`}>
@@ -158,6 +182,10 @@ export default function AdminNfcOrdersPage() {
             </div>
           )}
         </>
+      )}
+
+      {toast && (
+        <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg">{toast}</div>
       )}
 
       {/* Yeni sipariş modal */}
@@ -214,6 +242,31 @@ export default function AdminNfcOrdersPage() {
               <h2 className="text-lg font-bold text-gray-900">Sipariş Güncelle</h2>
               <button onClick={() => setEditId(null)}><X size={20} className="text-gray-400" /></button>
             </div>
+            {editOrder && (
+              <div className="rounded-xl bg-gray-50 p-3 mb-4 text-sm">
+                <div className="flex items-start gap-3">
+                  {editOrder.designLogoUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={`${API_URL}${editOrder.designLogoUrl}`} alt="Kart logosu" className="w-16 h-16 object-contain rounded-lg border border-gray-200 bg-white p-1" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-gray-900 font-medium">{[editOrder.designFirstName, editOrder.designLastName].filter(Boolean).join(' ') || 'İsim girilmemiş'}</p>
+                    <p className="text-gray-500">{editOrder.designTitle || 'Ünvan girilmemiş'}</p>
+                    {editOrder.designLogoUrl && (
+                      <a href={`${API_URL}${editOrder.designLogoUrl}`} download target="_blank" rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline mt-1">
+                        <Download size={12} /> Logoyu indir (PNG)
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500 mt-3 mb-0.5">Teslimat adresi</p>
+                <p className="text-gray-700 whitespace-pre-wrap">{editOrder.address}</p>
+              </div>
+            )}
+            {editOrder?.status === 'PENDING' && editForm.status === 'PRODUCTION' && (
+              <p className="text-xs text-blue-600 bg-blue-50 rounded-lg px-3 py-2 mb-3">Kaydedince müşteriye "siparişin onaylandı" e-postası gider.</p>
+            )}
             <div className="space-y-3">
               <div>
                 <label className="label">Durum</label>

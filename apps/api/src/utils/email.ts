@@ -30,6 +30,20 @@ export interface SendEmailOptions {
   to: string | string[]
   subject: string
   html: string
+  attachments?: { filename: string; content: Buffer }[]
+}
+
+/**
+ * Sipariş bildirimlerinin gideceği adresler. ORDER_NOTIFY_EMAIL (virgülle
+ * ayrılmış) ayarlıysa yalnızca onlar; değilse yönetici hesaplarının e-postaları.
+ */
+export function orderNotifyRecipients(adminEmails: (string | null | undefined)[]): string[] {
+  const fromEnv = (process.env.ORDER_NOTIFY_EMAIL || '')
+    .split(',')
+    .map(s => s.trim())
+    .filter(s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))
+  if (fromEnv.length) return fromEnv
+  return adminEmails.filter(Boolean) as string[]
 }
 
 /**
@@ -48,6 +62,7 @@ export async function sendEmail(opts: SendEmailOptions): Promise<boolean> {
       to: opts.to,
       subject: opts.subject,
       html: opts.html,
+      ...(opts.attachments?.length ? { attachments: opts.attachments } : {}),
     })
     if (error) {
       console.error('[email] Gönderim reddedildi:', error.message || error)
