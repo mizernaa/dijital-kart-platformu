@@ -141,7 +141,9 @@ publicRouter.get('/:slug', async (req, res, next) => {
       throw new AppError(404, 'Profil bulunamadı.')
     }
 
-    res.json({ success: true, data: profile })
+    // Herkese açık yanıtta iç kimlik ve alan adı doğrulama anahtarı olmaz.
+    const { userId: _u, customDomainToken: _t, ...publicProfile } = profile
+    res.json({ success: true, data: publicProfile })
   } catch (err) {
     next(err)
   }

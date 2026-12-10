@@ -5,6 +5,7 @@ import { BLOG_POSTS, getPost } from '@/lib/blogPosts'
 import BlogBar from '@/components/blog/BlogBar'
 import Footer from '@/components/landing/Footer'
 import WhatsAppButton from '@/components/WhatsAppButton'
+import { jsonLdHtml } from '@/lib/jsonLd'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 
@@ -74,7 +75,7 @@ export default async function BlogPostPage({ params }: Props) {
       <BlogBar />
       <main className="qx-sec qx-light qx-blog-main">
         <article className="qx-wrap qx-blog-narrow qx-post">
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
           <Link href="/blog" className="qx-post-back">Tüm yazılar</Link>
           <h1>{post.title}</h1>
           <p className="qx-blog-meta">

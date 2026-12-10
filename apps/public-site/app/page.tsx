@@ -13,6 +13,7 @@ import AppSoon from '@/components/landing/AppSoon'
 import { COMPANY } from '@/lib/company'
 import { faqsWithPlans } from '@/lib/faqs'
 import { fetchPlans, type Plan } from '@/lib/plans'
+import { jsonLdHtml } from '@/lib/jsonLd'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 const PLAN_IMG: Record<string, string> = { klasik: 'plan-klasik.jpg', metal: 'plan-metal.jpg', kurumsal: 'plan-kurumsal.jpg' }
@@ -108,7 +109,7 @@ export default async function LandingPage() {
   const plans = await fetchPlans()
   return (
     <div className="qx-landing">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(plans)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd(plans))} />
       <Navbar />
       <main id="top">
         <Hero />

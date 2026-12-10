@@ -189,6 +189,7 @@ pm2 startup systemd -u qkart --hp /home/qkart >/dev/null 2>&1 || true
 log "Nginx"
 cp deploy/nginx-guvenlik.conf /etc/nginx/snippets/qansvizit-guvenlik.conf
 sed -i 's/^\s*# server_tokens off;/\tserver_tokens off;/' /etc/nginx/nginx.conf
+sed -i 's/^\s*ssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;.*/\tssl_protocols TLSv1.2 TLSv1.3;/' /etc/nginx/nginx.conf
 cp deploy/nginx-qansvizit.conf /etc/nginx/sites-available/qansvizit.conf
 ln -sf /etc/nginx/sites-available/qansvizit.conf /etc/nginx/sites-enabled/qansvizit.conf
 rm -f /etc/nginx/sites-enabled/default

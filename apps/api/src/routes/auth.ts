@@ -87,11 +87,19 @@ authRouter.post('/refresh', async (req, res, next) => {
     const stored = await prisma.refreshToken.findUnique({
       where: { token: refreshToken },
     })
-    if (!stored || stored.expiresAt < new Date()) {
+    if (!stored || stored.expiresAt < new Date() || stored.userId !== payload.userId) {
       throw new AppError(401, 'Geçersiz refresh token.')
     }
 
-    const accessToken = signAccessToken({ userId: payload.userId, role: payload.role })
+    // Rol ve hesap durumu token'dan değil veritabanından: pasife alınan ya da
+    // yetkisi değişen kullanıcı eski token'la eski yetkiyi sürdüremez.
+    const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: { role: true, status: true } })
+    if (!user || user.status === 'PASSIVE' || user.status === 'SUSPENDED') {
+      await prisma.refreshToken.deleteMany({ where: { userId: payload.userId } })
+      throw new AppError(401, 'Oturum sona erdi.')
+    }
+
+    const accessToken = signAccessToken({ userId: payload.userId, role: user.role })
     res.json({ success: true, data: { accessToken } })
   } catch (err) {
     next(err)
@@ -131,10 +139,18 @@ authRouter.post('/change-password', verifyToken, async (req, res, next) => {
     if (!match) throw new AppError(400, 'Mevcut şifre hatalı.')
 
     const newHash = await bcrypt.hash(body.data.newPassword, 10)
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { passwordHash: newHash, passwordChanged: true },
-    })
+    // Şifre değişince diğer cihazlardaki oturumlar kapanır; istek yapan cihazın
+    // refresh token'ı (gönderildiyse) korunur.
+    const keep = typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : undefined
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash: newHash, passwordChanged: true },
+      }),
+      prisma.refreshToken.deleteMany({
+        where: { userId: user.id, ...(keep ? { NOT: { token: keep } } : {}) },
+      }),
+    ])
 
     res.json({ success: true, message: 'Şifre güncellendi.' })
   } catch (err) {

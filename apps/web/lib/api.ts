@@ -1,5 +1,6 @@
 import axios from 'axios'
 import Cookies from 'js-cookie'
+import { COOKIE_OPTS } from './auth'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
@@ -28,7 +29,7 @@ api.interceptors.response.use(
 
         const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken })
         const newToken = data.data.accessToken
-        Cookies.set('accessToken', newToken, { expires: 1 / 96 }) // 15 dakika
+        Cookies.set('accessToken', newToken, { ...COOKIE_OPTS, expires: 1 / 96 }) // 15 dakika
         original.headers.Authorization = `Bearer ${newToken}`
         return api(original)
       } catch {

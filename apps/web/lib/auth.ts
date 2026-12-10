@@ -18,9 +18,15 @@ export function getAuthUser(): AuthUser | null {
   }
 }
 
+// Oturum çerezleri: yalnızca HTTPS (yerelde http olduğu için koşullu), başka sitelerden gönderilmez.
+export const COOKIE_OPTS = {
+  secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
+  sameSite: 'strict' as const,
+}
+
 export function setAuth(tokens: { accessToken: string; refreshToken: string }, user: AuthUser) {
-  Cookies.set('accessToken', tokens.accessToken, { expires: 1 / 96 })
-  Cookies.set('refreshToken', tokens.refreshToken, { expires: 7 })
+  Cookies.set('accessToken', tokens.accessToken, { ...COOKIE_OPTS, expires: 1 / 96 })
+  Cookies.set('refreshToken', tokens.refreshToken, { ...COOKIE_OPTS, expires: 7 })
   localStorage.setItem('authUser', JSON.stringify(user))
 }
 

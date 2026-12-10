@@ -36,7 +36,9 @@ export default function SharePage() {
     }).catch(() => alert('QR indirilemedi — önce QR Kod sayfasından bir QR oluşturun.'))
   }
 
-  const emailSignature = `<table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif"><tr><td style="padding-right:14px;border-right:2px solid #d9a93f"><strong style="font-size:15px;color:#111">${displayName}</strong><br/><span style="font-size:12px;color:#666">${title}</span></td><td style="padding-left:14px"><a href="${profileUrl}" style="font-size:12px;color:#b8860b;text-decoration:none">📱 Dijital kartvizitim — ${profileUrl.replace(/^https?:\/\//, '')}</a></td></tr></table>`
+  // İsim/unvan kullanıcı girdisi: HTML olarak basılmadan önce kaçırılır.
+  const esc = (v: string) => v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+  const emailSignature = `<table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif"><tr><td style="padding-right:14px;border-right:2px solid #d9a93f"><strong style="font-size:15px;color:#111">${esc(displayName)}</strong><br/><span style="font-size:12px;color:#666">${esc(title)}</span></td><td style="padding-left:14px"><a href="${esc(profileUrl)}" style="font-size:12px;color:#b8860b;text-decoration:none">📱 Dijital kartvizitim — ${profileUrl.replace(/^https?:\/\//, '')}</a></td></tr></table>`
 
   const waText = encodeURIComponent(`Merhaba! Dijital kartvizitim: ${profileUrl}`)
   const xText = encodeURIComponent(`Dijital kartvizitim ✨ ${profileUrl}`)

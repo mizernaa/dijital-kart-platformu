@@ -45,7 +45,8 @@ export default function LoginPage() {
       setAuth({ accessToken, refreshToken }, user)
 
       if (!user.passwordChanged) {
-        router.replace('/change-password')
+        // Kartla gelindiyse kart, şifre belirlendikten sonra bağlanır.
+        router.replace(card ? `/change-password?card=${encodeURIComponent(card)}` : '/change-password')
         return
       }
 

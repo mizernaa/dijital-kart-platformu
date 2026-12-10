@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { fetchProfile } from '@/lib/api'
 import { SocialView } from '@/components/SocialView'
 import { SignatureView } from '@/components/SignatureView'
+import { jsonLdHtml } from '@/lib/jsonLd'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
@@ -82,7 +83,7 @@ export default async function ProfilePage(props: Props) {
   const jsonLd = (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd(profile, params.slug)) }}
+      dangerouslySetInnerHTML={jsonLdHtml(personJsonLd(profile, params.slug))}
     />
   )
 

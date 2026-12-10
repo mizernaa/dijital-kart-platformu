@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit'
 import { prisma } from '@dkp/database'
 import { AppError } from '../../middleware/errorHandler'
 import { normalizeCardCode, isValidCardCode } from '../../utils/cards'
+import { isInternalRequest } from '../../utils/rateLimitSkip'
 import { registerSchema, createSelfServiceUser } from '../../utils/selfRegister'
 
 export const publicCardsRouter = Router()
@@ -10,7 +11,8 @@ export const publicCardsRouter = Router()
 // Etkinlikte herkes aynı Wi-Fi'den (tek IP) gelir; genel kayıt limiti (5/saat) burada yetmez.
 // Kart kodu tahmin edilemez olduğu için daha geniş limit güvenli.
 const activateLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 40, standardHeaders: true, legacyHeaders: false })
-const lookupLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false })
+// /k/<kod> sayfası kartı sunucu tarafında sorgular; o iç istekler ortak kotaya girmesin.
+const lookupLimiter = rateLimit({ windowMs: 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false, skip: isInternalRequest })
 
 // GET /p/card/:code — kart okutulunca: bağlıysa profil adresi, değilse etkinleştirme bilgisi
 publicCardsRouter.get('/:code', lookupLimiter, async (req, res, next) => {

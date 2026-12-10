@@ -5,6 +5,7 @@ import helmet from 'helmet'
 import compression from 'compression'
 import { rateLimit } from 'express-rate-limit'
 import path from 'path'
+import { isInternalRequest } from './utils/rateLimitSkip'
 import { z } from 'zod'
 
 // Doğrulama hata mesajları kullanıcıya gider — Türkçe olsun.
@@ -57,6 +58,7 @@ const generalLimiter = rateLimit({
   max: 200,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: isInternalRequest, // public-site'ın sunucu içi istekleri (bkz. utils/rateLimitSkip)
 })
 app.use(generalLimiter)
 
