@@ -16,6 +16,8 @@ const schema = z.object({
 
 type FormData = z.infer<typeof schema>
 
+const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
+
 export default function RegisterPage() {
   const router = useRouter()
   const [error, setError] = useState('')
@@ -85,6 +87,11 @@ export default function RegisterPage() {
           </div>
 
           {error && <div className="login-alert" role="alert">{error}</div>}
+
+          <p className="login-terms">
+            Hesap oluşturarak <a href={`${SITE}/kullanim-kosullari`} target="_blank" rel="noopener">kullanım koşullarını</a> kabul
+            etmiş olursun. Kişisel verilerin <a href={`${SITE}/kvkk`} target="_blank" rel="noopener">KVKK aydınlatma metni</a> kapsamında işlenir.
+          </p>
 
           <button type="submit" disabled={loading} className="login-btn">
             {loading ? <span className="login-spinner" aria-hidden="true" /> : null}

@@ -20,6 +20,7 @@ export default function OrderForm() {
   const [formData, setFormData] = useState({
     name: '', phone: '', email: '', password: '', plan: 'Metal', note: '',
   })
+  const [accepted, setAccepted] = useState(false)
   const [showPw, setShowPw] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -38,6 +39,7 @@ export default function OrderForm() {
     if (!formData.phone.replace(/\D/g, '').match(/^\d{10,}/)) e.phone = 'Geçerli bir telefon numarası girin'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) e.email = 'Geçerli bir e-posta adresi girin'
     if (formData.password.length < 8) e.password = 'Şifre en az 8 karakter olmalı'
+    if (!accepted) e.accepted = 'Devam etmek için ön bilgilendirme formunu ve mesafeli satış sözleşmesini onaylaman gerekiyor'
     return e
   }
 
@@ -126,7 +128,7 @@ export default function OrderForm() {
           <ul className="qx-ticks">
             <li>1-3 iş günü içinde kargoda</li>
             <li>Türkiye geneli ücretsiz kargo</li>
-            <li>30 gün içinde koşulsuz iade</li>
+            <li>14 gün içinde iade hakkı, iade kargosu bizden</li>
           </ul>
         </div>
 
@@ -224,6 +226,22 @@ export default function OrderForm() {
                 onChange={(e) => update('note', e.target.value)}
               />
             </div>
+
+            <label className={`qx-consent${errors.accepted ? ' invalid' : ''}`}>
+              <input
+                type="checkbox"
+                checked={accepted}
+                onChange={(e) => { setAccepted(e.target.checked); setErrors(p => { const n = { ...p }; delete n.accepted; return n }) }}
+              />
+              <span>
+                <a href="/on-bilgilendirme" target="_blank">Ön bilgilendirme formunu</a> ve{' '}
+                <a href="/mesafeli-satis" target="_blank">mesafeli satış sözleşmesini</a> okudum, onaylıyorum.
+              </span>
+            </label>
+            <p className="qx-consent-note">
+              Kişisel verilerin <a href="/kvkk" target="_blank">KVKK aydınlatma metni</a> kapsamında işlenir. Hesap oluşturarak{' '}
+              <a href="/kullanim-kosullari" target="_blank">kullanım koşullarını</a> kabul etmiş olursun.
+            </p>
 
             <div className="form-msg" role="alert">
               {Object.values(errors)[0] || ''}

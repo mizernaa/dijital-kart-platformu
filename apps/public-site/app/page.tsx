@@ -9,7 +9,9 @@ import Faq, { FAQS } from '@/components/landing/Faq'
 import Pricing from '@/components/landing/Pricing'
 import OrderForm from '@/components/landing/OrderForm'
 import Footer from '@/components/landing/Footer'
+import WhatsAppButton from '@/components/WhatsAppButton'
 import AppSoon from '@/components/landing/AppSoon'
+import { COMPANY } from '@/lib/company'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 
@@ -25,6 +27,11 @@ const JSON_LD = {
       url: SITE,
       logo: `${SITE}/assets/og-image.jpg`,
       description: "NFC'li akıllı dijital kartvizit — tek dokunuşla kartvizitini, sosyal medyanı ve CV'ni paylaş.",
+      legalName: COMPANY.title,
+      email: COMPANY.email,
+      telephone: COMPANY.phone.replace(/\s/g, ''),
+      address: { '@type': 'PostalAddress', streetAddress: 'Kavacık Mah. FSM Cad. Otağcı Sok. No:1', addressLocality: 'Beykoz', addressRegion: 'İstanbul', addressCountry: 'TR' },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: COMPANY.phone.replace(/\s/g, ''), email: COMPANY.email, availableLanguage: 'Turkish' },
     },
     {
       '@type': 'WebSite',
@@ -69,6 +76,7 @@ export default function LandingPage() {
         <OrderForm />
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   )
 }

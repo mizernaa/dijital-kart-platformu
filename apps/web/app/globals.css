@@ -140,6 +140,9 @@
   border-radius: 50%; animation: login-spin .7s linear infinite;
 }
 @keyframes login-spin { to { transform: rotate(360deg); } }
+.login-terms { margin: 2px 0 14px; font-size: 13px; line-height: 1.55; color: var(--l-steel); }
+.login-terms a { color: var(--l-brass-ink); font-weight: 600; text-underline-offset: 2px; }
+.login-terms a:focus-visible { outline: 3px solid var(--l-signal); outline-offset: 2px; border-radius: 3px; }
 .login-back { text-align: center; margin-top: 18px; font-size: 14.5px; color: var(--l-steel); }
 .login-back a { color: var(--l-ink); font-weight: 700; text-decoration: none; }
 .login-back a:hover { color: var(--l-brass-ink); text-decoration: underline; text-underline-offset: 3px; }

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { BLOG_POSTS, getPost } from '@/lib/blogPosts'
 import BlogBar from '@/components/blog/BlogBar'
 import Footer from '@/components/landing/Footer'
+import WhatsAppButton from '@/components/WhatsAppButton'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 
@@ -74,6 +75,7 @@ export default async function BlogPostPage({ params }: Props) {
         </article>
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { BLOG_POSTS } from '@/lib/blogPosts'
+import { LEGAL_DOCS } from '@/lib/legal'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
 const API = process.env.API_URL || 'http://localhost:3001'
@@ -16,6 +17,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(p.date),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
+    })),
+    ...LEGAL_DOCS.map(d => ({
+      url: `${SITE}/${d.slug}`,
+      changeFrequency: 'yearly' as const,
+      priority: 0.3,
     })),
   ]
 

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { BLOG_POSTS } from '@/lib/blogPosts'
 import BlogBar from '@/components/blog/BlogBar'
 import Footer from '@/components/landing/Footer'
+import WhatsAppButton from '@/components/WhatsAppButton'
 
 export const metadata: Metadata = {
   title: 'Blog — Dijital Kartvizit Rehberi',
@@ -34,6 +35,7 @@ export default function BlogIndex() {
         </div>
       </main>
       <Footer />
+      <WhatsAppButton />
     </div>
   )
 }
