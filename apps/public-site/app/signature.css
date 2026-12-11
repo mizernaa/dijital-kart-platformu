@@ -308,3 +308,26 @@
 .sig-root.sig-light .chan{border-color:rgba(0,0,0,.14);background:rgba(0,0,0,.02)}
 .sig-root.sig-light .endmark{border-top-color:rgba(0,0,0,.08)}
 .sig-root.sig-light .bn::after{color:rgba(0,0,0,.04)}
+
+/* Proje rengi: panelde seçilen renk çizgi + numarada */
+.sig-root .work .w-line{background:var(--w-color,var(--gold))}
+.sig-root .work .w-idx{color:var(--w-color,inherit)}
+/* Referans baş harfleri */
+.sig-root .q-ini{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);color:var(--gold);font-size:11px;letter-spacing:.08em;margin-right:12px;vertical-align:middle}
+/* Tasarım > Kart stili */
+.sig-root.sig-card-glass .svc-card,.sig-root.sig-card-glass .soc-card,.sig-root.sig-card-glass .sig-co{background:rgba(255,255,255,.04);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sig-root.sig-light.sig-card-glass .svc-card,.sig-root.sig-light.sig-card-glass .soc-card,.sig-root.sig-light.sig-card-glass .sig-co{background:rgba(15,23,42,.035)}
+.sig-root.sig-card-minimal .svc-card,.sig-root.sig-card-minimal .soc-card,.sig-root.sig-card-minimal .sig-co{background:transparent}
+.sig-root.sig-card-minimal .svc-grid{background:transparent;gap:0}
+.sig-root.sig-card-minimal .svc-card{border-bottom:1px solid var(--gold-soft)}
+/* Tasarım > Yazı yoğunluğu (bölüm aralıkları) */
+.sig-root.sig-dens-compact .act-2{padding:90px 0}
+.sig-root.sig-dens-compact .act-3{padding:40px 0 80px}
+.sig-root.sig-dens-compact :is(.act-4,.act-svc,.act-career,.act-skills,.act-company){padding-bottom:80px}
+.sig-root.sig-dens-compact .act-5{padding-bottom:90px}
+.sig-root.sig-dens-compact .work{padding:30px 0}
+.sig-root.sig-dens-spacious .act-2{padding:190px 0}
+.sig-root.sig-dens-spacious .act-3{padding:80px 0 180px}
+.sig-root.sig-dens-spacious :is(.act-4,.act-svc,.act-career,.act-skills,.act-company){padding-bottom:180px}
+.sig-root.sig-dens-spacious .act-5{padding-bottom:190px}
+.sig-root.sig-dens-spacious .work{padding:60px 0}

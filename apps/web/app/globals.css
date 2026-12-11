@@ -163,3 +163,26 @@
 @media (prefers-reduced-motion: reduce) { .login-spinner { animation-duration: 2s; } }
 .login-card-code { margin-top: 14px; display: inline-block; padding: 6px 12px; border-radius: 8px; background: #E6E8EB; font-size: 13.5px; color: var(--l-steel); }
 .login-card-code b { color: var(--l-ink); letter-spacing: .08em; }
+
+/* ── Yönetici paneli (oniks + pirinç, çelik zemin) ─────────────────────
+   Tüm /admin sayfaları .adm kabuğunda; ortak .card/.btn/.input burada
+   yeniden tonlanır, sayfa sayfa sınıf değiştirmeye gerek kalmaz. */
+.adm {
+  --a-bg: #F1F2F4; --a-card: #FFFFFF; --a-line: #E2E4E8; --a-ink: #17181B;
+  --a-steel: #5E646D; --a-faint: #8B9099; --a-brass: #C6A15B; --a-brass-ink: #7A5C24;
+  --a-signal: #2F5BFF; --a-onyx: #141518;
+  background: var(--a-bg); color: var(--a-ink);
+}
+.adm .card { border-color: var(--a-line); border-radius: 14px; box-shadow: 0 1px 2px rgba(23, 24, 27, .04); }
+.adm .btn-primary { background: var(--a-ink); color: #fff; box-shadow: none; }
+.adm .btn-primary:hover { background: #000; box-shadow: none; }
+.adm .btn-secondary { border-color: var(--a-line); color: var(--a-ink); box-shadow: none; }
+.adm .btn-secondary:hover { background: #F7F8F9; }
+.adm .input { border-color: var(--a-line); color: var(--a-ink); }
+.adm .input:focus { border-color: var(--a-signal); --tw-ring-color: rgba(47, 91, 255, .18); }
+.adm .label { color: var(--a-steel); }
+.adm h1 { letter-spacing: -0.02em; }
+.adm .badge-trial { background: #F6EEDC; color: var(--a-brass-ink); }
+.adm .badge-passive { background: #ECEDEF; color: var(--a-steel); }
+.adm :focus-visible { outline: 2px solid var(--a-signal); outline-offset: 2px; }
+.adm .tnum { font-variant-numeric: tabular-nums; }

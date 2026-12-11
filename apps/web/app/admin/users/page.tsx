@@ -12,6 +12,7 @@ interface User {
   packageName: string
   company: string | null
   lastLoginAt: string | null
+  emailVerified?: boolean
   createdAt: string
 }
 
@@ -117,7 +118,10 @@ export default function UsersPage() {
               <tr key={user.id} className="hover:bg-gray-50">
                 <td className="px-5 py-3.5">
                   <p className="font-medium text-sm text-gray-900">{user.username}</p>
-                  <p className="text-xs text-gray-500">{user.email}</p>
+                  <p className="text-xs text-gray-500">
+                    {user.email}
+                    {user.emailVerified === false && <span className="ml-1.5 text-[11px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">doğrulanmadı</span>}
+                  </p>
                 </td>
                 <td className="px-5 py-3.5 text-sm text-gray-600">{user.company || '—'}</td>
                 <td className="px-5 py-3.5">

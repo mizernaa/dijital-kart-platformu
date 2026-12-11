@@ -46,6 +46,7 @@ usersRouter.get('/', async (req, res, next) => {
           packageName: u.package.name,
           company: u.company,
           lastLoginAt: u.lastLoginAt,
+          emailVerified: !!u.emailVerifiedAt,
           createdAt: u.createdAt,
         })),
         pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },

@@ -14,19 +14,20 @@ import { useEffect, useState } from 'react'
 
 interface NavItem {
   href: string
+  group?: string
   label: string
   icon: React.ReactNode
   badge?: number
 }
 
 const adminNav: NavItem[] = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-  { href: '/admin/users', label: 'Müşteriler', icon: <Users size={18} /> },
-  { href: '/admin/packages', label: 'Paketler', icon: <Package size={18} /> },
-  { href: '/admin/orders', label: 'Siparişler', icon: <ShoppingBag size={18} /> },
-  { href: '/admin/cards', label: 'Kartlar', icon: <CreditCard size={18} /> },
-  { href: '/admin/pricing', label: 'Fiyatlar', icon: <Tag size={18} /> },
-  { href: '/admin/analytics', label: 'Analitik', icon: <TrendingUp size={18} /> },
+  { href: '/admin/dashboard', label: 'Kontrol Merkezi', icon: <LayoutDashboard size={18} /> },
+  { href: '/admin/orders', label: 'Siparişler', icon: <ShoppingBag size={18} />, group: 'Operasyon' },
+  { href: '/admin/cards', label: 'Kart Stoku', icon: <CreditCard size={18} />, group: 'Operasyon' },
+  { href: '/admin/users', label: 'Müşteriler', icon: <Users size={18} />, group: 'Müşteri' },
+  { href: '/admin/packages', label: 'Paketler', icon: <Package size={18} />, group: 'Müşteri' },
+  { href: '/admin/pricing', label: 'Ürünler ve Fiyatlar', icon: <Tag size={18} />, group: 'Satış' },
+  { href: '/admin/analytics', label: 'Analitik', icon: <TrendingUp size={18} />, group: 'Satış' },
 ]
 
 export function Sidebar() {
@@ -79,30 +80,43 @@ export function Sidebar() {
     router.replace('/login')
   }
 
+  // Yönetici paneli koyu (oniks + pirinç), müşteri paneli açık krem kenar çubuğu kullanır
+  const dark = mounted && isAdmin
+
   const SidebarContent = () => (
     <>
-      <div className="p-5 border-b border-[#E8E0D0] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-gradient-to-br from-[#C45E2A] to-[#E8843A] rounded-lg flex items-center justify-center shadow-sm">
-            <span className="text-white font-black text-sm">Q</span>
+      <div className={clsx('p-5 flex items-center justify-between', dark ? 'border-b border-white/[0.07]' : 'border-b border-[#E8E0D0]')}>
+        <div className="flex items-center gap-2.5">
+          <div className={clsx('w-8 h-8 rounded-lg flex items-center justify-center', dark ? 'bg-[#C6A15B]' : 'bg-[#1B1D21]')}>
+            <span className={clsx('font-black text-sm', dark ? 'text-[#141518]' : 'text-[#C6A15B]')}>Q</span>
           </div>
-          <span className="font-bold bg-gradient-to-r from-[#C45E2A] to-[#E8843A] bg-clip-text text-transparent text-sm">Q-Kart</span>
+          <div className="leading-tight">
+            <span className={clsx('block font-bold text-sm', dark ? 'text-white' : 'text-[#1B1D21]')}>Q-Kart</span>
+            {dark && <span className="block text-[11px] text-[#8B9099]">Yönetim</span>}
+          </div>
         </div>
-        <button className="md:hidden p-1 rounded-lg hover:bg-gray-100" onClick={() => setMobileOpen(false)}>
-          <X size={18} className="text-gray-500" />
+        <button className={clsx('md:hidden p-1 rounded-lg', dark ? 'hover:bg-white/10' : 'hover:bg-gray-100')} onClick={() => setMobileOpen(false)} aria-label="Menüyü kapat">
+          <X size={18} className={dark ? 'text-[#8B9099]' : 'text-gray-500'} />
         </button>
       </div>
 
       <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-        {!mounted ? null : navItems.map((item) => (
+        {!mounted ? null : navItems.map((item, i) => (
+          <div key={item.href}>
+          {item.group && item.group !== navItems[i - 1]?.group && (
+            <p className="px-3 pt-4 pb-1.5 text-[11px] font-semibold text-[#6B7079]">{item.group}</p>
+          )}
           <Link
-            key={item.href}
             href={item.href}
             className={clsx(
-              'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
-              pathname === item.href || pathname.startsWith(item.href + '/')
-                ? 'bg-[#F5E6D8] text-[#C45E2A] shadow-[inset_0_1px_2px_rgba(196,94,42,0.08)]'
-                : 'text-[#5A4A3A] hover:bg-[#F5F0E8] hover:text-[#2C2418]'
+              'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
+              dark
+                ? (pathname === item.href || pathname.startsWith(item.href + '/')
+                    ? 'bg-white/[0.07] text-white before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-[#C6A15B]'
+                    : 'text-[#A7ACB4] hover:bg-white/[0.04] hover:text-white')
+                : (pathname === item.href || pathname.startsWith(item.href + '/')
+                    ? 'bg-[#F5E6D8] text-[#C45E2A] shadow-[inset_0_1px_2px_rgba(196,94,42,0.08)]'
+                    : 'text-[#5A4A3A] hover:bg-[#F5F0E8] hover:text-[#2C2418]')
             )}
           >
             {item.icon}
@@ -113,17 +127,19 @@ export function Sidebar() {
               </span>
             )}
           </Link>
+          </div>
         ))}
       </nav>
 
-      <div className="p-3 border-t border-[#E8E0D0]">
-        <div className="px-3 py-2 text-xs text-[#8C7B6B] font-medium truncate">
+      <div className={clsx('p-3', dark ? 'border-t border-white/[0.07]' : 'border-t border-[#E8E0D0]')}>
+        <div className={clsx('px-3 py-2 text-xs font-medium truncate', dark ? 'text-[#A7ACB4]' : 'text-[#8C7B6B]')}>
           {mounted ? user?.username : ''}
-          <span className="ml-1 text-[#B0A090]">{mounted && isAdmin ? '(Admin)' : ''}</span>
+          <span className={clsx('ml-1', dark ? 'text-[#6B7079]' : 'text-[#B0A090]')}>{mounted && isAdmin ? '(Yönetici)' : ''}</span>
         </div>
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-[#5A4A3A] hover:bg-red-50 hover:text-red-600 transition-colors w-full"
+          className={clsx('flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full',
+            dark ? 'text-[#A7ACB4] hover:bg-white/[0.06] hover:text-white' : 'text-[#5A4A3A] hover:bg-red-50 hover:text-red-600')}
         >
           <LogOut size={18} />
           Çıkış Yap
@@ -135,7 +151,7 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex fixed inset-y-0 left-0 w-60 bg-[#FEFCF9] border-r border-[#E8E0D0] flex-col z-10">
+      <aside className={clsx('hidden md:flex fixed inset-y-0 left-0 w-60 flex-col z-10', dark ? 'bg-[#141518]' : 'bg-[#FEFCF9] border-r border-[#E8E0D0]')}>
         <SidebarContent />
       </aside>
 
@@ -151,7 +167,7 @@ export function Sidebar() {
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 z-40 flex">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="relative flex flex-col w-72 max-w-[85vw] bg-[#FEFCF9] h-full z-50 shadow-xl">
+          <aside className={clsx('relative flex flex-col w-72 max-w-[85vw] h-full z-50 shadow-xl', dark ? 'bg-[#141518]' : 'bg-[#FEFCF9]')}>
             <SidebarContent />
           </aside>
         </div>

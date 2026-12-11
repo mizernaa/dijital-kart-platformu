@@ -19,6 +19,7 @@ interface SigProfile {
   companyWebsite: string | null; companyIndustry: string | null
   companyPhone?: string | null; companyEmail?: string | null; companyAddress?: string | null; companySocials?: string | null
   showCompanySection: boolean
+  cardStyle?: string | null; typographyDensity?: string | null
   cvSkills: string | null; cvLanguages: string | null; showCvSection: boolean
   stats: string | null; services: string | null; projects: string | null; testimonials: string | null
   experience: string | null; education: string | null
@@ -104,8 +105,8 @@ export function SignatureView({ profile, slug, source }: { profile: SigProfile; 
 
   const stats = parseJ<{ value: string; label: string }[]>(profile.stats, [])
   const services = parseJ<{ icon?: string; title: string; desc?: string }[]>(profile.services, [])
-  const projects = parseJ<{ title: string; category?: string; desc?: string; tags?: string | string[] }[]>(profile.projects, [])
-  const testimonials = parseJ<{ quote: string; name: string; role?: string; company?: string }[]>(profile.testimonials, [])
+  const projects = parseJ<{ title: string; category?: string; desc?: string; tags?: string | string[]; color?: string }[]>(profile.projects, [])
+  const testimonials = parseJ<{ quote: string; name: string; role?: string; company?: string; initials?: string }[]>(profile.testimonials, [])
   const skills = parseJ<string[]>(profile.cvSkills, [])
   const languages = parseJ<string[]>(profile.cvLanguages, [])
   const experience = parseJ<{ year: string; role: string; company?: string; desc?: string }[]>(profile.experience, [])
@@ -330,7 +331,7 @@ export function SignatureView({ profile, slug, source }: { profile: SigProfile; 
   } as React.CSSProperties
 
   return (
-    <div className={`sig-root${pal.dark ? '' : ' sig-light'}`} ref={root} style={rootVars}>
+    <div className={`sig-root${pal.dark ? '' : ' sig-light'} sig-card-${profile.cardStyle || 'premium'} sig-dens-${profile.typographyDensity || 'standard'}`} ref={root} style={rootVars}>
       <div id="sig-cursor" /><div id="sig-ring" />
       <canvas id="sig-field" />
 
@@ -439,7 +440,8 @@ export function SignatureView({ profile, slug, source }: { profile: SigProfile; 
           <section className="act-4 frame">
             <SecHead n={num()} label="Seçili İşler" mb={28} />
             {projects.map((p, i) => (
-              <div className="work" data-r key={i}>
+              <div className="work" data-r key={i}
+                style={/^#[0-9a-f]{6}$/i.test(p.color || '') ? { '--w-color': p.color } as React.CSSProperties : undefined}>
                 <span className="w-line" />
                 <div className="w-top"><span className="w-idx">{['①', '②', '③', '④', '⑤', '⑥'][i] || `0${i + 1}`}</span><h3>{p.title}</h3></div>
                 {p.category && <div className="w-cat">{p.category}</div>}
@@ -462,7 +464,10 @@ export function SignatureView({ profile, slug, source }: { profile: SigProfile; 
           <section className="act-5 frame">
             <SecHead n={num()} label="Dedikleri" />
             <blockquote className="colossal-quote" data-r>{q.quote}</blockquote>
-            <div className="q-who" data-r><b>{q.name}</b>{q.company ? ` — ${q.company}` : q.role ? ` — ${q.role}` : ''}</div>
+            <div className="q-who" data-r>
+              {(q.initials || q.name) && <span className="q-ini" aria-hidden="true">{(q.initials || q.name.split(' ').map(w => w[0]).join('')).slice(0, 2).toLocaleUpperCase('tr-TR')}</span>}
+              <b>{q.name}</b>{[q.role, q.company].filter(Boolean).length ? ` — ${[q.role, q.company].filter(Boolean).join(', ')}` : ''}
+            </div>
             {testimonials.length > 1 && (
               <div className="q-nav" data-r>
                 {testimonials.map((_, i) => (
