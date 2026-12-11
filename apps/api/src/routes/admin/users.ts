@@ -162,6 +162,8 @@ usersRouter.get('/:id', async (req, res, next) => {
         role: user.role,
         status: user.status,
         passwordChanged: user.passwordChanged,
+        packageId: user.packageId,
+        package: { id: user.package.id, name: user.package.name, displayName: user.package.displayName },
         packageName: user.package.name,
         packageDisplayName: user.package.displayName,
         lastLoginAt: user.lastLoginAt,
@@ -177,27 +179,46 @@ usersRouter.get('/:id', async (req, res, next) => {
 // PUT /admin/users/:id
 usersRouter.put('/:id', async (req, res, next) => {
   try {
+    // Panel boş alanları null gönderir — null "alanı temizle" demek.
+    // (Eskiden null reddediliyordu; telefonu/şirketi boş müşteride kayıt —
+    // dolayısıyla paket değişikliği — hiç gerçekleşmiyordu.)
     const schema = z.object({
-      email: z.string().email().optional(),
-      phone: z.string().optional(),
-      company: z.string().optional(),
-      notes: z.string().optional(),
-      packageId: z.string().optional(),
+      email: z.string().trim().email().optional(),
+      phone: z.string().trim().max(40).nullable().optional(),
+      company: z.string().trim().max(120).nullable().optional(),
+      notes: z.string().max(2000).nullable().optional(),
+      packageId: z.string().min(1).optional(),
     })
 
     const body = schema.safeParse(req.body)
-    if (!body.success) throw new AppError(400, 'Geçersiz giriş.')
+    if (!body.success) throw new AppError(400, body.error.issues[0]?.message || 'Geçersiz giriş.')
 
     const user = await prisma.user.findUnique({ where: { id: req.params.id } })
     if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
 
+    const { packageId, ...rest } = body.data
+    if (packageId && packageId !== user.packageId) {
+      const pkg = await prisma.package.findUnique({ where: { id: packageId } })
+      if (!pkg) throw new AppError(400, 'Seçilen paket bulunamadı.')
+    }
+    if (rest.email && rest.email !== user.email) {
+      const taken = await prisma.user.findFirst({ where: { email: rest.email, NOT: { id: user.id } }, select: { id: true } })
+      if (taken) throw new AppError(409, 'Bu e-posta başka bir hesapta kayıtlı.')
+    }
+
     const updated = await prisma.user.update({
       where: { id: req.params.id },
-      data: body.data,
+      data: { ...rest, ...(packageId ? { packageId } : {}) },
       include: { package: true },
     })
 
-    res.json({ success: true, data: { id: updated.id, username: updated.username } })
+    res.json({
+      success: true,
+      data: {
+        id: updated.id, username: updated.username, packageId: updated.packageId,
+        package: { id: updated.package.id, name: updated.package.name, displayName: updated.package.displayName },
+      },
+    })
   } catch (err) {
     next(err)
   }

@@ -401,13 +401,14 @@ export default function SocialPage() {
         <div className="card p-5">
           <h2 className="font-semibold text-gray-900 mb-3">Bölüm Görünürlüğü</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {([['links', 'Linkler'], ['socials', 'Sosyal ikonlar'], ['gallery', 'Anlar (galeri)'], ['posts', 'Notlar'], ['music', 'Müzik'], ['interests', 'İlgi alanları'], ['reaction', 'Tepki sayacı (🔥)'], ['contactForm', 'Bana Yaz formu']] as const).map(([k, lbl]) => (
+            {([['links', 'Linkler'], ['socials', 'Sosyal ikonlar'], ['gallery', 'Anlar (galeri)'], ['posts', 'Notlar'], ['music', 'Müzik'], ['interests', 'İlgi alanları'], ['reaction', 'Tepki sayacı (🔥)'], ['contacts', 'İletişim + Rehbere ekle'], ['contactForm', 'Bana Yaz formu']] as const).map(([k, lbl]) => (
               <label key={k} className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 text-sm">
                 <span className="text-gray-700">{lbl}</span>
                 <input type="checkbox" checked={data.show[k]} onChange={e => patch({ show: { ...data.show, [k]: e.target.checked } })} />
               </label>
             ))}
           </div>
+          <p className="text-xs text-gray-500 mt-3">Telefon, WhatsApp ve e-posta bilgilerin <Link href="/dashboard/profile" className="underline">Profilim › İletişim Bilgileri</Link> bölümünden gelir; sosyal sayfanda isminin hemen altında görünür.</p>
         </div>
 
         <button onClick={() => save()} disabled={saving} className="btn-primary w-full py-3">{saved ? '✓ Kaydedildi' : saving ? 'Kaydediliyor…' : 'Sosyal Sayfayı Kaydet'}</button>

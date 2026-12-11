@@ -7,9 +7,29 @@ import { accentInk, rgba } from '@/lib/themes'
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
 interface SocialLinkRow { id: string; platform: string; url: string; order: number }
+interface ContactRow { id: string; type: string; value: string; label: string | null; order: number }
 interface SocialProfile {
   slug: string; displayName: string; title: string | null; avatarUrl: string | null
   bio: string | null; socialData: string | null; socials: SocialLinkRow[]
+  contacts?: ContactRow[]
+}
+
+/* ── İletişim satırı (telefon / WhatsApp / e-posta …) ── */
+const CONTACT_LABEL: Record<string, string> = { PHONE: 'Ara', EMAIL: 'E-posta', WHATSAPP: 'WhatsApp', TELEGRAM: 'Telegram', WEBSITE: 'Web', CUSTOM: 'Link' }
+function contactHref(type: string, value: string) {
+  const t = type.toUpperCase()
+  if (t === 'PHONE') return `tel:${value.replace(/\s/g, '')}`
+  if (t === 'EMAIL') return `mailto:${value}`
+  if (t === 'WHATSAPP') return `https://wa.me/${value.replace(/\D/g, '').replace(/^0/, '90')}`
+  if (t === 'TELEGRAM') return `https://t.me/${value.replace('@', '')}`
+  return linkHref(value)
+}
+function ContactIcon({ t }: { t: string }) {
+  const s = { width: 17, height: 17 }
+  if (t === 'PHONE') return <svg {...s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+  if (t === 'EMAIL') return <svg {...s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 5L2 7" /></svg>
+  if (t === 'WHATSAPP' || t === 'TELEGRAM') return <Glyph p={t} size={17} />
+  return <Glyph p="web" size={17} />
 }
 
 /* ── Reveal on scroll ── */
@@ -132,6 +152,18 @@ export function SocialView({ profile, slug, source }: { profile: SocialProfile; 
   }
 
   const socials = (profile.socials || []).slice().sort((a, b) => a.order - b.order)
+  const contacts = (profile.contacts || []).slice().sort((a, b) => a.order - b.order)
+  const reach: { key: string; href: string; label: string; t: string; ext: boolean }[] = contacts.map(c => {
+    const t = c.type.toUpperCase()
+    return { key: c.id, href: contactHref(t, c.value), label: c.label || CONTACT_LABEL[t] || 'Link', t, ext: !['PHONE', 'EMAIL'].includes(t) }
+  })
+  // WhatsApp satırı yoksa telefondan türet (iş kartı modundaki davranışla aynı)
+  const phone = contacts.find(c => c.type.toUpperCase() === 'PHONE')
+  if (phone && !reach.some(r => r.t === 'WHATSAPP')) {
+    const i = reach.findIndex(r => r.key === phone.id)
+    reach.splice(i + 1, 0, { key: 'wa-auto', href: contactHref('WHATSAPP', phone.value), label: 'WhatsApp', t: 'WHATSAPP', ext: true })
+  }
+  const showReach = data.show.contacts !== false
   const embedSrc = data.music.url ? musicEmbedSrc(data.music, st.accent) : null
   const nameParts = (profile.displayName || handle).trim().split(/\s+/)
 
@@ -166,7 +198,23 @@ export function SocialView({ profile, slug, source }: { profile: SocialProfile; 
       </header>
 
       <main className="sv2-wrap">
-        {bio && <Reveal><p className="sv2-bio">{bio}</p></Reveal>}
+        {showReach && (
+          <nav className="sv2-reach" aria-label="İletişim">
+            <a className="save" href={`${API}/p/${slug}/vcard`} onClick={() => onLink('vcard')}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></svg>
+              Rehbere ekle
+            </a>
+            {reach.map(r => (
+              <a key={r.key} href={r.href} aria-label={r.label} title={r.label}
+                {...(r.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                onClick={() => onLink(r.t === 'WHATSAPP' ? 'whatsapp' : r.label)}>
+                <ContactIcon t={r.t} />
+              </a>
+            ))}
+          </nav>
+        )}
+
+        {bio &&<Reveal><p className="sv2-bio">{bio}</p></Reveal>}
 
         {/* Anlar şeridi */}
         {data.show.gallery && data.gallery.length > 0 && (

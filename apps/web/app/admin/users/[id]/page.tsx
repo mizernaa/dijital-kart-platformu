@@ -47,6 +47,7 @@ export default function UserDetailPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [flash, setFlash] = useState('')
+  const [flashErr, setFlashErr] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
   const [tempPassword, setTempPassword] = useState('')
   const [stats, setStats] = useState<{ views: number; leads: number } | null>(null)
@@ -79,29 +80,32 @@ export default function UserDetailPage() {
     }).catch(console.error).finally(() => setLoading(false))
   }, [id])
 
-  const showFlash = (msg: string) => { setFlash(msg); setTimeout(() => setFlash(''), 3000) }
+  const showFlash = (msg: string, err = false) => { setFlash(msg); setFlashErr(err); setTimeout(() => setFlash(''), err ? 6000 : 3000) }
 
   const saveInfo = async () => {
     setSaving(true)
     try {
-      await api.put(`/admin/users/${id}`, {
+      const res = await api.put(`/admin/users/${id}`, {
         email: editForm.email,
         phone: editForm.phone || null,
         company: editForm.company || null,
         notes: editForm.notes || null,
-        packageId: editForm.packageId,
+        ...(editForm.packageId ? { packageId: editForm.packageId } : {}),
       })
+      const saved = res.data?.data
       setUser(u => u ? {
         ...u,
         email: editForm.email,
         phone: editForm.phone || null,
         company: editForm.company || null,
         notes: editForm.notes || null,
-        packageId: editForm.packageId,
-        package: packages.find(p => p.id === editForm.packageId) || u.package,
+        packageId: saved?.packageId || u.packageId,
+        package: saved?.package || u.package,
       } : u)
-      showFlash('Bilgiler kaydedildi.')
-    } catch { showFlash('Hata oluştu.') }
+      showFlash(saved?.package ? `Kaydedildi — paket: ${saved.package.displayName}` : 'Bilgiler kaydedildi.')
+    } catch (err: any) {
+      showFlash(err?.response?.data?.message || 'Kaydedilemedi.', true)
+    }
     setSaving(false)
   }
 
@@ -111,7 +115,7 @@ export default function UserDetailPage() {
       await api.patch(`/admin/users/${id}/status`, { status })
       setUser(u => u ? { ...u, status } : u)
       showFlash(`Durum → ${STATUS_META[status].label}`)
-    } catch { showFlash('Hata oluştu.') }
+    } catch (err: any) { showFlash(err?.response?.data?.message || 'Hata oluştu.', true) }
     setSaving(false)
   }
 
@@ -120,7 +124,7 @@ export default function UserDetailPage() {
     try {
       const res = await api.post(`/admin/users/${id}/reset-password`)
       setTempPassword(res.data.data.temporaryPassword)
-    } catch { showFlash('Hata oluştu.') }
+    } catch (err: any) { showFlash(err?.response?.data?.message || 'Hata oluştu.', true) }
     setSaving(false)
   }
 
@@ -130,7 +134,7 @@ export default function UserDetailPage() {
       await api.delete(`/admin/users/${id}`)
       router.replace('/admin/users')
     } catch (err: any) {
-      showFlash(err?.response?.data?.message || 'Silinemedi.')
+      showFlash(err?.response?.data?.message || 'Silinemedi.', true)
       setDeleteConfirm(false)
     }
     setSaving(false)
@@ -159,8 +163,8 @@ export default function UserDetailPage() {
 
       {/* Flash */}
       {flash && (
-        <div className="mb-4 flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded-xl text-sm font-medium">
-          <Check size={16} /> {flash}
+        <div role="status" className={`fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium shadow-lg border ${flashErr ? "bg-red-50 text-red-700 border-red-200" : "bg-green-50 text-green-700 border-green-200"}`}>
+          {!flashErr && <Check size={16} />} {flash}
         </div>
       )}
 

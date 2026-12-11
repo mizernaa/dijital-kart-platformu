@@ -227,3 +227,12 @@
 @media (prefers-reduced-motion: reduce) {
   .sv2-name span, .sv2-story, .sv2-music .eq i, .sv2-miniplayer .dot { animation: none !important; }
 }
+
+/* ── İletişim satırı: Rehbere ekle + telefon/WhatsApp/e-posta ── */
+.sv2-reach { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.sv2-reach a { height: 46px; min-width: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; background: var(--sv-surface); border: 1px solid var(--sv-border); color: var(--sv-text); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); text-decoration: none; transition: transform .2s, background .2s, color .2s; }
+.sv2-reach a.save { flex: 1 1 auto; padding: 0 20px; background: var(--sv-accent); border-color: transparent; color: var(--sv-ink); font-weight: 800; font-size: 14.5px; }
+.sv2-reach a:not(.save):hover { background: var(--sv-accent); color: var(--sv-ink); }
+.sv2-reach a:active { transform: scale(.96); }
+.sv2-reach a:focus-visible { outline: 2px solid var(--sv-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .sv2-reach a { transition: none; } }
