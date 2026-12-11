@@ -19,9 +19,32 @@ export default async function CardPage({ params, searchParams }: Props) {
   const card = await fetchCard(code)
   if (!card) notFound()
 
-  if (card.status === 'ACTIVE') {
+  if (card.status === 'ACTIVE' && card.isPublished) {
     // QR ile basılan adreslerde ?source=qr korunur; NFC dokunuşu varsayılan
     redirect(`/u/${card.slug}?source=${source === 'qr' ? 'qr' : 'nfc'}`)
+  }
+
+  // Hesaba bağlı ama profil henüz yayında değil (ör. yönetici önceden açtı):
+  // 404 yerine sahibine yol gösteren bir sayfa.
+  if (card.status === 'ACTIVE') {
+    return (
+      <div className="qx-landing qx-blog">
+        <main className="qx-sec qx-dark qx-claim">
+          <div className="qx-wrap qx-claim-in">
+            <a href="/" className="qx-claim-brand">Q-Kart</a>
+            <h1 className="qx-h2">Bu profil hazırlanıyor.</h1>
+            <p className="qx-intro">
+              Kart bir hesaba bağlı ama profil henüz yayınlanmadı. Kartın sahibiysen panele giriş yap, bilgilerini doldur ve
+              profilini yayınla; bundan sonra kart doğrudan profilini açar.
+            </p>
+            <div className="qx-claim-actions">
+              <a href={`${DASHBOARD_URL}/login`} className="qx-btn qx-btn-brass">Panele giriş yap</a>
+              <a href="/" className="qx-btn qx-btn-line">Q-Kart’ı tanı</a>
+            </div>
+          </div>
+        </main>
+      </div>
+    )
   }
 
   const disabled = card.status === 'DISABLED'

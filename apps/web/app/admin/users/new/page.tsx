@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '@/lib/api'
-import { Copy, Check } from 'lucide-react'
+import { Copy, Check, Nfc } from 'lucide-react'
 
 const schema = z.object({
   username: z.string().min(3).max(30).regex(/^[a-z0-9_-]+$/, 'Küçük harf, rakam, _ ve - kullanılabilir'),
@@ -15,6 +15,7 @@ const schema = z.object({
   notes: z.string().optional(),
   packageId: z.string().min(1, 'Paket seçin'),
   status: z.enum(['ACTIVE', 'PASSIVE', 'SUSPENDED', 'TRIAL']),
+  cardCode: z.string().optional(),
 })
 
 type FormData = z.infer<typeof schema>
@@ -25,10 +26,11 @@ export default function NewUserPage() {
   const router = useRouter()
   const [packages, setPackages] = useState<Package[]>([])
   const [error, setError] = useState('')
-  const [created, setCreated] = useState<{ username: string; tempPassword: string } | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [created, setCreated] = useState<{ username: string; tempPassword: string; card: { code: string; url: string } | null } | null>(null)
+  const [copied, setCopied] = useState('')
+  const [cardHint, setCardHint] = useState('')
 
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { status: 'TRIAL' },
   })
@@ -40,10 +42,11 @@ export default function NewUserPage() {
   const onSubmit = async (data: FormData) => {
     setError('')
     try {
-      const res = await api.post('/admin/users', data)
+      const res = await api.post('/admin/users', { ...data, cardCode: data.cardCode?.trim() || undefined })
       setCreated({
         username: res.data.data.user.username,
         tempPassword: res.data.data.tempPassword,
+        card: res.data.data.card || null,
       })
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
@@ -51,11 +54,22 @@ export default function NewUserPage() {
     }
   }
 
-  const copyPassword = () => {
-    if (created) {
-      navigator.clipboard.writeText(created.tempPassword)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+  const copy = (key: string, text: string) => {
+    navigator.clipboard.writeText(text)
+    setCopied(key)
+    setTimeout(() => setCopied(''), 2000)
+  }
+
+  // Boş çipe yazılacak sıradaki kart (Kart Stoku CSV sırası)
+  const takeNextCard = async () => {
+    setCardHint('')
+    try {
+      const res = await api.get('/admin/cards/next-free')
+      setValue('cardCode', res.data.data.code)
+      setCardHint(`Parti: ${res.data.data.batch || '—'}`)
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      setCardHint(msg || 'Boş kart bulunamadı.')
     }
   }
 
@@ -77,11 +91,23 @@ export default function NewUserPage() {
             <p className="text-xs text-yellow-700 mb-1">Geçici Şifre</p>
             <div className="flex items-center justify-between">
               <p className="font-mono font-bold text-gray-900">{created.tempPassword}</p>
-              <button onClick={copyPassword} className="text-yellow-700 hover:text-yellow-900">
-                {copied ? <Check size={16} /> : <Copy size={16} />}
+              <button onClick={() => copy('pw', created.tempPassword)} className="text-yellow-700 hover:text-yellow-900" aria-label="Şifreyi kopyala">
+                {copied === 'pw' ? <Check size={16} /> : <Copy size={16} />}
               </button>
             </div>
           </div>
+          {created.card && (
+            <div className="bg-gray-900 text-white rounded-lg p-4 mb-6 text-left">
+              <p className="text-xs text-gray-400 mb-1 flex items-center gap-1"><Nfc size={12} /> NFC çipe yazılacak adres</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-sm break-all">{created.card.url}</p>
+                <button onClick={() => copy('url', created.card!.url)} className="text-gray-300 hover:text-white shrink-0" aria-label="Adresi kopyala">
+                  {copied === 'url' ? <Check size={16} /> : <Copy size={16} />}
+                </button>
+              </div>
+              <p className="text-xs text-gray-400 mt-2">Kart kodu <b className="text-white">{created.card.code}</b> bu müşteriye bağlandı.</p>
+            </div>
+          )}
 
           <div className="flex gap-3">
             <button onClick={() => router.push('/admin/users')} className="btn-secondary flex-1">
@@ -147,6 +173,15 @@ export default function NewUserPage() {
               <option value="PASSIVE">Pasif</option>
             </select>
           </div>
+        </div>
+
+        <div>
+          <label className="label">NFC kart kodu (opsiyonel)</label>
+          <div className="flex gap-2">
+            <input {...register('cardCode')} className="input font-mono uppercase placeholder:normal-case placeholder:font-sans" placeholder="ör. K7M2Q9XA" autoComplete="off" />
+            <button type="button" onClick={takeNextCard} className="btn-secondary whitespace-nowrap">Sıradaki boş kart</button>
+          </div>
+          <p className="text-xs text-gray-500 mt-1">{cardHint || 'Doldurursan kart bu müşteriye bağlanır; okutulunca doğrudan profili açılır.'}</p>
         </div>
 
         <div>

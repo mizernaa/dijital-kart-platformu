@@ -39,6 +39,19 @@ cardsRouter.get('/', async (req, res, next) => {
   } catch (err) { next(err) }
 })
 
+// GET /admin/cards/next-free — CSV sırasına göre ilk boş kart (boş çipe yazılacak kod)
+cardsRouter.get('/next-free', async (_req, res, next) => {
+  try {
+    const card = await prisma.card.findFirst({
+      where: { status: 'UNASSIGNED', userId: null },
+      orderBy: [{ createdAt: 'asc' }, { code: 'asc' }],
+      select: { code: true, batch: true },
+    })
+    if (!card) throw new AppError(404, 'Boş kart kalmadı — Kart Stoku sayfasından yeni parti üret.')
+    res.json({ success: true, data: { ...card, url: `${PUBLIC_SITE}/k/${card.code}` } })
+  } catch (err) { next(err) }
+})
+
 // GET /admin/cards/batches — partiler ve durum sayıları
 cardsRouter.get('/batches', async (_req, res, next) => {
   try {

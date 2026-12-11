@@ -3,6 +3,10 @@ import bcrypt from 'bcrypt'
 import { z } from 'zod'
 import { prisma } from '@dkp/database'
 import { AppError } from '../../middleware/errorHandler'
+import { assertCardClaimable, claimCard, normalizeCardCode } from '../../utils/cards'
+
+const PUBLIC_SITE = (process.env.PUBLIC_SITE_URL || 'http://localhost:3002').replace(/\/$/, '')
+const cardUrl = (code: string) => `${PUBLIC_SITE}/k/${code}`
 
 export const usersRouter = Router()
 
@@ -66,6 +70,8 @@ const createUserSchema = z.object({
   notes: z.string().optional(),
   packageId: z.string(),
   status: z.enum(['ACTIVE', 'PASSIVE', 'SUSPENDED', 'TRIAL']).default('TRIAL'),
+  // Ön tanımlı kart: müşteri açılırken kartı da hesaba bağla (opsiyonel)
+  cardCode: z.string().trim().optional(),
 })
 
 usersRouter.post('/', async (req, res, next) => {
@@ -79,6 +85,7 @@ usersRouter.post('/', async (req, res, next) => {
     }
 
     const { username, email, phone, company, notes, packageId, status } = body.data
+    const cardCode = body.data.cardCode ? normalizeCardCode(body.data.cardCode) : ''
 
     const existing = await prisma.user.findFirst({
       where: { OR: [{ username }, { email }] },
@@ -90,11 +97,15 @@ usersRouter.post('/', async (req, res, next) => {
     const pkg = await prisma.package.findUnique({ where: { id: packageId } })
     if (!pkg) throw new AppError(404, 'Paket bulunamadı.')
 
+    // Kart verildiyse hesabı açmadan önce bağlanabilir olduğunu doğrula
+    if (cardCode) await assertCardClaimable(prisma, cardCode)
+
     // Geçici şifre oluştur
     const tempPassword = Math.random().toString(36).slice(-8) + 'A1!'
     const passwordHash = await bcrypt.hash(tempPassword, 10)
 
-    const user = await prisma.user.create({
+    const user = await prisma.$transaction(async tx => {
+     const created = await tx.user.create({
       data: {
         username,
         email,
@@ -114,6 +125,9 @@ usersRouter.post('/', async (req, res, next) => {
         },
       },
       include: { package: true },
+     })
+     if (cardCode) await claimCard(tx, cardCode, created.id)
+     return created
     })
 
     res.status(201).json({
@@ -128,6 +142,7 @@ usersRouter.post('/', async (req, res, next) => {
           createdAt: user.createdAt,
         },
         tempPassword,
+        card: cardCode ? { code: cardCode, url: cardUrl(cardCode) } : null,
       },
       message: 'Müşteri oluşturuldu. Geçici şifreyi not alın.',
     })
@@ -146,6 +161,7 @@ usersRouter.get('/:id', async (req, res, next) => {
         profile: {
           select: { id: true, slug: true, displayName: true, isPublished: true },
         },
+        cards: { select: { id: true, code: true, status: true, activatedAt: true }, orderBy: { activatedAt: 'asc' } },
       },
     })
     if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
@@ -169,6 +185,7 @@ usersRouter.get('/:id', async (req, res, next) => {
         lastLoginAt: user.lastLoginAt,
         createdAt: user.createdAt,
         profile: user.profile,
+        cards: user.cards.map(c => ({ ...c, url: cardUrl(c.code) })),
       },
     })
   } catch (err) {
@@ -222,6 +239,20 @@ usersRouter.put('/:id', async (req, res, next) => {
   } catch (err) {
     next(err)
   }
+})
+
+// POST /admin/users/:id/cards { code } — ön tanımlı kartı bu müşteriye bağla
+usersRouter.post('/:id/cards', async (req, res, next) => {
+  try {
+    const body = z.object({ code: z.string().trim().min(1, 'Kart kodu gerekli') }).safeParse(req.body)
+    if (!body.success) throw new AppError(400, body.error.issues[0].message)
+    const user = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, role: true } })
+    if (!user) throw new AppError(404, 'Kullanıcı bulunamadı.')
+    if (user.role !== 'CUSTOMER') throw new AppError(400, 'Kart yalnızca müşteri hesabına bağlanabilir.')
+
+    const card = await prisma.$transaction(tx => claimCard(tx, body.data.code, user.id))
+    res.status(201).json({ success: true, data: { id: card.id, code: card.code, status: 'ACTIVE', url: cardUrl(card.code) } })
+  } catch (err) { next(err) }
 })
 
 // PATCH /admin/users/:id/status

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { api } from '@/lib/api'
 import {
   ArrowLeft, User, Mail, Phone, Building2, FileText,
-  Key, Trash2, ExternalLink, Check, AlertTriangle, Eye, MessageSquare,
+  Key, Trash2, ExternalLink, Check, AlertTriangle, Eye, MessageSquare, Nfc, Copy,
 } from 'lucide-react'
 
 interface UserDetail {
@@ -27,6 +27,7 @@ interface UserDetail {
     displayName: string; title: string | null
     showCompanySection: boolean; showCvSection: boolean
   } | null
+  cards?: { id: string; code: string; status: 'UNASSIGNED' | 'ACTIVE' | 'DISABLED'; activatedAt: string | null; url: string }[]
 }
 
 interface Package { id: string; name: string; displayName: string }
@@ -51,6 +52,8 @@ export default function UserDetailPage() {
   const [deleteConfirm, setDeleteConfirm] = useState(false)
   const [tempPassword, setTempPassword] = useState('')
   const [stats, setStats] = useState<{ views: number; leads: number } | null>(null)
+  const [cardCode, setCardCode] = useState('')
+  const [copiedCard, setCopiedCard] = useState('')
 
   const [editForm, setEditForm] = useState({
     email: '', phone: '', company: '', notes: '', packageId: '',
@@ -107,6 +110,48 @@ export default function UserDetailPage() {
       showFlash(err?.response?.data?.message || 'Kaydedilemedi.', true)
     }
     setSaving(false)
+  }
+
+  const reloadCards = async () => {
+    const r = await api.get(`/admin/users/${id}`)
+    setUser(u => u ? { ...u, cards: r.data.data.cards } : u)
+  }
+
+  const linkCard = async (code?: string) => {
+    setSaving(true)
+    try {
+      let c = (code ?? cardCode).trim()
+      if (!c) {
+        const next = await api.get('/admin/cards/next-free')
+        c = next.data.data.code
+      }
+      const res = await api.post(`/admin/users/${id}/cards`, { code: c })
+      setCardCode('')
+      await reloadCards()
+      showFlash(`Kart ${res.data.data.code} bağlandı`)
+    } catch (err: any) {
+      showFlash(err?.response?.data?.message || 'Kart bağlanamadı.', true)
+    }
+    setSaving(false)
+  }
+
+  const unlinkCard = async (cardId: string, code: string) => {
+    if (!confirm(`${code} kodlu kart bu müşteriden ayrılsın mı? Kart boşa çıkar; okutulunca yeniden etkinleştirme ekranı açılır.`)) return
+    setSaving(true)
+    try {
+      await api.patch(`/admin/cards/${cardId}`, { action: 'unlink' })
+      await reloadCards()
+      showFlash(`Kart ${code} ayrıldı`)
+    } catch (err: any) {
+      showFlash(err?.response?.data?.message || 'Kart ayrılamadı.', true)
+    }
+    setSaving(false)
+  }
+
+  const copyCardUrl = (url: string) => {
+    navigator.clipboard.writeText(url)
+    setCopiedCard(url)
+    setTimeout(() => setCopiedCard(''), 2000)
   }
 
   const changeStatus = async (status: string) => {
@@ -277,6 +322,41 @@ export default function UserDetailPage() {
             >
               <ExternalLink size={14} /> Profili Görüntüle
             </a>
+          </div>
+        </div>
+      )}
+
+      {/* NFC Kartları */}
+      {user.role === 'CUSTOMER' && (
+        <div className="card p-6 mb-4">
+          <h2 className="font-semibold text-gray-900 mb-1 flex items-center gap-2">
+            <Nfc size={16} className="text-gray-400" /> NFC Kartları
+          </h2>
+          <p className="text-sm text-gray-500 mb-4">Bağlı kart okutulunca doğrudan bu müşterinin profili açılır. Çipe aşağıdaki adresi yaz.</p>
+
+          {(user.cards || []).length > 0 ? (
+            <ul className="space-y-2 mb-4">
+              {user.cards!.map(c => (
+                <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-gray-200">
+                  <span className="font-mono font-semibold text-gray-900">{c.code}</span>
+                  {c.status === 'DISABLED' && <span className="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">İptal</span>}
+                  <code className="flex-1 min-w-0 truncate text-xs text-gray-500">{c.url}</code>
+                  <button onClick={() => copyCardUrl(c.url)} className="btn-secondary text-xs flex items-center gap-1">
+                    {copiedCard === c.url ? <Check size={12} /> : <Copy size={12} />} Adresi kopyala
+                  </button>
+                  <button onClick={() => unlinkCard(c.id, c.code)} disabled={saving} className="text-xs text-red-600 hover:underline">Ayır</button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-gray-400 mb-4">Bu müşteriye bağlı kart yok.</p>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <input value={cardCode} onChange={e => setCardCode(e.target.value)} className="input flex-1 min-w-[10rem] font-mono uppercase placeholder:normal-case placeholder:font-sans" placeholder="Kart kodu — boş bırakırsan sıradaki boş kart" autoComplete="off" />
+            <button onClick={() => linkCard()} disabled={saving} className="btn-primary whitespace-nowrap">
+              {cardCode.trim() ? 'Kartı bağla' : 'Sıradaki boş kartı bağla'}
+            </button>
           </div>
         </div>
       )}
