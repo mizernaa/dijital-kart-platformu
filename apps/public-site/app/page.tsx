@@ -16,18 +16,8 @@ import { fetchPlans, type Plan } from '@/lib/plans'
 import { jsonLdHtml } from '@/lib/jsonLd'
 
 const SITE = process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || 'https://qansvizit.com'
-const PLAN_IMG: Record<string, string> = { klasik: 'v2/plan-klasik.webp', metal: 'v2/plan-metal.webp', kurumsal: 'v2/plan-kurumsal.webp' }
 
-// Teslimat ve iade koşulları /iade sayfasıyla aynı olmalı.
-const SHIPPING = {
-  '@type': 'OfferShippingDetails',
-  shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'TRY' },
-  shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TR' },
-  deliveryTime: {
-    '@type': 'ShippingDeliveryTime',
-    handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 3, unitCode: 'DAY' },
-  },
-}
+// İade koşulları /iade sayfasıyla aynı olmalı.
 const RETURNS = {
   '@type': 'MerchantReturnPolicy',
   applicableCountry: 'TR',
@@ -38,30 +28,9 @@ const RETURNS = {
 }
 
 // Google ve yapay zekâ aramaları için yapılandırılmış veri:
-// kuruluş, site, her kart modeli (fiyat + kargo + iade) ve SSS.
+// kuruluş, site ve SSS. Ürün kayıtları app/@head/page.tsx içinde, <head>'e basılır.
 function jsonLd(plans: Plan[]) {
   const faqs = faqsWithPlans(plans)
-  const products = plans.filter(p => p.price != null).map(p => ({
-    '@type': 'Product',
-    '@id': `${SITE}/#urun-${p.slug}`,
-    name: `Q-Kart ${p.displayName}`,
-    description: `${p.tagline} ${p.features.join(', ')}.`,
-    image: `${SITE}/assets/${PLAN_IMG[p.slug] || 'og-image.jpg'}`,
-    brand: { '@type': 'Brand', name: 'Q-Kart' },
-    category: 'NFC kartvizit',
-    offers: {
-      '@type': 'Offer',
-      url: `${SITE}/#fiyat`,
-      price: p.price,
-      priceCurrency: 'TRY',
-      availability: 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@id': `${SITE}/#org` },
-      shippingDetails: SHIPPING,
-      hasMerchantReturnPolicy: RETURNS,
-    },
-  }))
-
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -92,7 +61,6 @@ function jsonLd(plans: Plan[]) {
         inLanguage: 'tr-TR',
         publisher: { '@id': `${SITE}/#org` },
       },
-      ...products,
       {
         '@type': 'FAQPage',
         mainEntity: faqs.map(f => ({
