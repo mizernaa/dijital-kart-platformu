@@ -73,9 +73,9 @@ export default function Hero() {
             Mobil uygulamamız yakında App Store ve Google Play&apos;de
           </a>
 
-          <h1 className="qx-h1">
-            <span>Dokundur.</span>
-            <span>Kaydedildi.</span>
+          <h1 className="qx-h1 qx-h1-long">
+            <span>Tokalaşma bitmeden</span>
+            <span>rehberindesin.</span>
           </h1>
 
           <p className="qx-lede">

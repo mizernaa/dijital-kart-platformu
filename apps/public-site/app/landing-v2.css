@@ -303,6 +303,13 @@
   .qx-hero[data-phase="tap"] .qx-stage { --tap-x: 50%; --tap-y: -215%; }
 }
 
+/* Uzun başlık ("Tokalaşma bitmeden rehberindesin."): en uzun kelime
+   "rehberindesin." ≈ 7.8em geniş; her ekranda sütuna sığacak boyut. */
+.qx-h1-long { font-size: clamp(34px, 4.9vw, 72px); line-height: .94; }
+.qx-h1-long span { text-wrap: balance; }
+@media (max-width: 980px) { .qx-h1-long { font-size: min(8vw, 72px); } }
+@media (max-width: 560px) { .qx-h1-long { font-size: 11vw; } }
+
 @media (prefers-reduced-motion: reduce) {
   .qx-card, .qx-sheet, .qx-btn { transition: none; }
   .qx-ring { display: none; }
@@ -635,16 +642,59 @@
   .qx-post section p { font-size: 16.5px; }
 }
 
-/* ---------- Kart etkinleştirme (/k/[code]) ---------- */
-.qx-claim { flex: 1; min-height: 100vh; display: flex; align-items: center; }
+/* ---------- Kart okutma sayfası (/k/[code]) ----------
+   Üstte yapılacak iş (etkinleştir / giriş), altında kısa tanıtım ve adımlar.
+   İlk ekran tam yükseklik değil: telefonda alttaki "Q-Kart nedir?" bölümü görünür kalsın. */
+.qx-claim { padding-block: clamp(48px, 9vw, 112px) clamp(40px, 6vw, 80px); }
 .qx-claim-in { max-width: 640px; }
-.qx-claim-brand { display: inline-block; margin-bottom: 48px; font-weight: 800; font-size: 24px; font-stretch: 122%; letter-spacing: -0.02em; color: #F4F5F7; text-decoration: none; }
-.qx-claim .qx-intro { margin-bottom: 34px; }
+.qx-claim-brand { display: inline-block; margin-bottom: 40px; font-weight: 800; font-size: 24px; font-stretch: 122%; letter-spacing: -0.02em; color: #F4F5F7; text-decoration: none; }
+.qx-claim .qx-intro { margin-bottom: 30px; }
 .qx-claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.qx-claim-code { margin: 28px 0 0; font-size: 14px; color: var(--qx-muted); }
+.qx-claim-code { margin: 24px 0 0; font-size: 14px; color: var(--qx-muted); }
 .qx-claim-code b { color: #EEF0F3; letter-spacing: .08em; font-weight: 700; }
-.qx-claim a:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 3px; }
-@media (max-width: 560px) { .qx-claim-actions .qx-btn { width: 100%; } }
+.qx-claim-more {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 36px; padding-bottom: 3px;
+  color: #EEF0F3; font-weight: 600; font-size: 15.5px; text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .3); transition: border-color .2s;
+}
+.qx-claim-more svg { width: 16px; height: 16px; }
+.qx-claim-more:hover { border-color: #EEF0F3; }
+.qx-claim a:focus-visible, .qx-about a:focus-visible, .qx-activate a:focus-visible { outline: 3px solid var(--qx-signal); outline-offset: 3px; }
+
+.qx-about { scroll-margin-top: 0; }
+.qx-about-grid {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  grid-template-areas: "head media" "body media";
+  gap: 0 72px; align-items: start;
+}
+.qx-about-head { grid-area: head; }
+.qx-about-head .qx-intro { margin-bottom: 40px; }
+.qx-about-media { grid-area: media; margin: 0; }
+.qx-about-frame {
+  aspect-ratio: 1 / 1; border-radius: 18px; overflow: hidden;
+  background: var(--qx-alu-line); box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset, 0 18px 40px -28px rgba(27, 29, 33, .55);
+}
+.qx-about-media figcaption { margin-top: 12px; font-size: 14px; color: var(--qx-steel); }
+.qx-about-body { grid-area: body; }
+.qx-about-rows { margin: 0; border-top: 2px solid var(--qx-ink); }
+.qx-about-rows > div { padding: 16px 0; border-bottom: 1px solid var(--qx-line); }
+.qx-about-rows dt { font-weight: 700; font-size: 17px; font-stretch: 106%; }
+.qx-about-rows dd { margin: 4px 0 0; color: var(--qx-muted); font-size: 15.5px; line-height: 1.6; max-width: 52ch; }
+.qx-about-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+.qx-activate .qx-h2 { margin-bottom: clamp(28px, 4vw, 48px); }
+.qx-steps-compact .qx-step-no { font-size: 56px; margin-bottom: 18px; }
+.qx-steps-compact .qx-step h3 { font-size: 20px; }
+.qx-activate .qx-claim-actions { margin-top: 40px; }
+
+@media (max-width: 900px) {
+  .qx-about-grid { grid-template-columns: 1fr; grid-template-areas: "head" "media" "body"; gap: 0; }
+  .qx-about-head .qx-intro { margin-bottom: 28px; }
+  .qx-about-media { max-width: 420px; margin-bottom: 36px; }
+  .qx-steps-compact .qx-step, .qx-steps-compact .qx-step + .qx-step { padding: 22px 0; }
+  .qx-steps-compact .qx-step-no { font-size: 44px; margin-bottom: 12px; }
+}
+@media (max-width: 560px) { .qx-claim-actions .qx-btn, .qx-about-links .qx-btn { width: 100%; } }
 
 /* =========================================================================
    Yasal sayfalar (/kvkk, /iade ...): blog düzeninin üstüne
