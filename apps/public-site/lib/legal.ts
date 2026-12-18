@@ -272,7 +272,7 @@ const iade: LegalDoc = {
   short: 'İade ve cayma hakkı',
   description: 'Q-Kart siparişlerinde teslimat, 14 günlük cayma hakkı, iade süreci ve garanti koşulları.',
   basis: '6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği',
-  updated: UPDATED,
+  updated: '13.12.2026',
   intro: [
     'Bu metin, Q-Kart siparişlerinde geçerli teslimat, cayma hakkı, iade ve garanti koşullarını açıklar.',
   ],
@@ -290,7 +290,7 @@ const iade: LegalDoc = {
       blocks: [
         'Kartınızı teslim aldığınız tarihten itibaren 14 gün içinde, herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilirsiniz.',
         'Bu hak, üzerine isminiz, unvanınız veya logonuz basılmış kişiye özel kartlar dahil tüm Q-Kart siparişlerinde geçerlidir. Mevzuat kişiye özel ürünleri cayma hakkının dışında tutmaya izin verse de biz bu istisnayı uygulamıyoruz.',
-        'Kartı okutarak denemeniz ve profilinize bağlamanız cayma hakkınızı ortadan kaldırmaz. Kartı, taşıma sırasında zarar görmeyecek şekilde paketleyerek geri göndermeniz yeterlidir.',
+        'Kartı okutarak denemeniz ve profilinize bağlamanız cayma hakkınızı ortadan kaldırmaz. Kartı, taşıma sırasında zarar görmeyecek şekilde paketleyerek geri göndermeniz yeterlidir. Cayma hakkınızı kullandığınızda kartı bize geri gönderme kargo ücreti size aittir.',
       ],
     },
     {
@@ -308,7 +308,7 @@ const iade: LegalDoc = {
     {
       h: 'İade süreci ve bedel iadesi',
       blocks: [
-        'Cayma bildiriminiz bize ulaştıktan sonra 14 gün içinde, teslimat masrafları dahil tahsil ettiğimiz tüm ödemeyi, satın alırken kullandığınız ödeme aracına uygun şekilde ve size hiçbir masraf yüklemeden iade ederiz. Bankanın tutarı hesabınıza yansıtma süresi bu sürenin dışındadır.',
+        'Cayma bildiriminiz bize ulaştıktan sonra 14 gün içinde, teslimat masrafları dahil tahsil ettiğimiz tüm ödemeyi, satın alırken kullandığınız ödeme aracına uygun şekilde ve size hiçbir masraf yüklemeden iade ederiz; kartı bize geri gönderirken ödediğiniz kargo ücreti bu iadeye dahil değildir. Bankanın tutarı hesabınıza yansıtma süresi bu sürenin dışındadır.',
         'Cayma hakkını kullandığınızda kart devre dışı bırakılır. Dijital profiliniz ve hesabınız silinmez; dilerseniz ücretsiz olarak kullanmaya devam edebilirsiniz.',
       ],
     },
