@@ -16,9 +16,12 @@ export interface Plan {
 
 const API_URL = process.env.API_URL || 'http://localhost:3001'
 
+// Admin fiyatı değiştirince API /api/revalidate'i bu etiketle çağırır; önbellek beklenmeden tazelenir.
+export const PLANS_TAG = 'plans'
+
 export async function fetchPlans(): Promise<Plan[]> {
   try {
-    const res = await fetch(`${API_URL}/p/plans`, { next: { revalidate: 600 } })
+    const res = await fetch(`${API_URL}/p/plans`, { next: { revalidate: 600, tags: [PLANS_TAG] } })
     if (!res.ok) return []
     const json = await res.json()
     return json?.success ? json.data : []

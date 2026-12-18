@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { prisma } from '@dkp/database'
 import { AppError } from '../../middleware/errorHandler'
+import { revalidatePublicSite } from '../../utils/revalidateSite'
 
 export const pricingRouter = Router()
 
@@ -49,6 +50,9 @@ pricingRouter.put('/:id', async (req, res, next) => {
       where: { id: req.params.id },
       data: updateData,
     })
+
+    // Ana sayfadaki fiyat listesi ve ürün verisi önbellekten okunuyor; hemen tazelensin.
+    await revalidatePublicSite(['plans'])
 
     res.json({ success: true, data: plan })
   } catch (err) { next(err) }
